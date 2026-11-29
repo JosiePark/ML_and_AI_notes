@@ -1,5 +1,8 @@
 # ML and AI Notes
 
+[![CI](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/ci.yml)
+[![Docs](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/docs.yml)
+
 Study notes and from-scratch Python implementations of machine learning and AI algorithms,
 published as a website with [Sphinx](https://www.sphinx-doc.org/).
 

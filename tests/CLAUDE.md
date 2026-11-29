@@ -52,6 +52,8 @@ Test through the **public interface**. Do not call protected methods (`_step`, `
 
 The user writes the implementations themselves, so tests are often written first (test-driven development). Write tests for the **documented, intended behaviour**, even if the method currently raises `NotImplementedError`. Never write a test that asserts `NotImplementedError` is raised by unfinished code. Failures caused by `NotImplementedError` are expected and are not bugs.
 
+A hook in `tests/conftest.py` reports any test that fails *only* because of `NotImplementedError` as `xfail` ("not implemented yet"), so CI stays green while work is in progress. Do not remove it or work around it. For the same reason, never catch `NotImplementedError` (or its parent `RuntimeError`) in a way that would turn unfinished code into a pass or an ordinary failure.
+
 ## Running
 
 - Run the suite with `uv run pytest`. Coverage is reported automatically (see `pyproject.toml`).
