@@ -14,7 +14,7 @@ published as a website with [Sphinx](https://www.sphinx-doc.org/).
 docs/                     Sphinx source
 ├── conf.py
 ├── index.md              landing page
-└── notes/                one Jupyter notebook (or .md file) per topic
+└── notes/                one folder per area, one Jupyter notebook (or .md file) per topic
 src/ml_and_ai_notes/      reusable package imported by the notebooks
 tests/                    pytest tests for the package
 ```
@@ -38,10 +38,13 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
 
 ### Adding a note
 
-1. Create `docs/notes/<topic>.ipynb`. The first Markdown cell must be a `# Title` heading.
-2. Put reusable code in a module under `src/ml_and_ai_notes/` with a test in `tests/`,
-   then `from ml_and_ai_notes.<module> import ...` in the notebook.
-3. New notebooks are picked up automatically by the glob toctree in `docs/notes/index.md`.
+1. Create `docs/notes/<area>/<topic>.ipynb`, e.g. `docs/notes/supervised_learning/linear_regression.ipynb`.
+   The first Markdown cell must be a `# Title` heading.
+2. Put reusable code in a module under `src/ml_and_ai_notes/<area>/` with a test in `tests/<area>/`,
+   then `from ml_and_ai_notes.<area>.<module> import ...` in the notebook.
+3. New notebooks are picked up automatically by the glob toctree in `docs/notes/<area>/index.md`.
+   For a new area, also create `docs/notes/<area>/index.md` (copy `supervised_learning/index.md`);
+   `docs/notes/index.md` picks up every `<area>/index` automatically.
 
 Notebooks are executed during the Sphinx build (`nb_execution_mode = "cache"` in `docs/conf.py`),
 so outputs don't need to be committed. LaTeX works in Markdown cells with `$...$` and `$$...$$`.
