@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Sphinx / myst-nb build output
+docs/_build/
+docs/autoapi/
+docs/jupyter_execute/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing / tooling
+.coverage
+.pytest_cache/
+.ruff_cache/

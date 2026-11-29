@@ -1,0 +1,50 @@
+[project]
+name = "ml-and-ai-notes"
+version = "0.1.0"
+description = "Notes and Python implementations of ML and AI algorithms, published with Sphinx"
+readme = "README.md"
+authors = [
+    { name = "JosiePark", email = "josiepark92@hotmail.co.uk" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+docs = [
+    "furo>=2025.12.19",
+    "myst-nb>=1.4.0",
+    "sphinx>=9.1.1",
+    "sphinx-autoapi>=3.9.0",
+    "sphinx-copybutton>=0.5.2",
+]
+notebooks = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs", "notebooks"]
+
+[tool.ruff]
+line-length = 100
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=ml_and_ai_notes --cov-report=term-missing"
