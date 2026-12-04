@@ -18,16 +18,14 @@ from ml_and_ai_notes.optimisation import (
 )
 from ml_and_ai_notes.supervised_learning.linear_regression import LinearRegression
 
-Array = np.ndarray
 
-
-def _design(X: Array) -> Array:
+def _design(X: np.ndarray) -> np.ndarray:
     """The design matrix :math:`\\tilde{X} = [\\mathbf{1}, X]`."""
     return np.column_stack([np.ones(X.shape[0]), X])
 
 
 @pytest.fixture
-def regression_data() -> tuple[Array, Array]:
+def regression_data() -> tuple[np.ndarray, np.ndarray]:
     """``y = 1 + 2 x_1 - 3 x_2 + noise`` with 40 examples; condition number ~1.3."""
     rng = np.random.default_rng(0)
     X = rng.normal(size=(40, 2))
@@ -36,7 +34,7 @@ def regression_data() -> tuple[Array, Array]:
 
 
 @pytest.fixture
-def tiny_data() -> tuple[Array, Array, Array]:
+def tiny_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Three examples with one feature, and parameters ``(b, w) = (1, 2)``.
 
     The predictions are ``y_hat = 1 + 2x = (3, 5, 7)`` and the residuals

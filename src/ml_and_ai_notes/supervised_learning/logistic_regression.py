@@ -15,11 +15,13 @@ from __future__ import annotations
 
 from typing import Self
 
-from ..optimisation.base import Array, Optimiser
+import numpy as np
+
+from ..optimisation.base import Optimiser
 from .base import LinearModel
 
 
-def sigmoid(z: Array) -> Array:
+def sigmoid(z: np.ndarray) -> np.ndarray:
     r"""The sigmoid (logistic) function.
 
     .. math::
@@ -47,6 +49,16 @@ def sigmoid(z: Array) -> Array:
     :math:`z \geq 0` and the equivalent :math:`\frac{e^{z}}{1 + e^{z}}` for
     :math:`z < 0`.
     """
+    # TODO:
+    # 1. 1 / (1 + np.exp(-z)) overflows for large negative z (np.exp(1000) is inf),
+    #    and the tests check there is no overflow warning. So only ever take exp of
+    #    numbers <= 0, using two equivalent formulas:
+    #    - where z >= 0: 1 / (1 + exp(-z))
+    #    - where z < 0:  exp(z) / (1 + exp(z))
+    # 2. out = np.empty_like(z, dtype=float) and pos = z >= 0 (a boolean mask).
+    # 3. Fill out[pos] with the first formula (using z[pos]) and out[~pos] with the
+    #    second (using z[~pos]).
+    # 4. Return out. Don't modify z.
     raise NotImplementedError
 
 
@@ -105,10 +117,14 @@ class LogisticRegression(LinearModel):
     threshold: float
 
     def __init__(self, optimiser: Optimiser, threshold: float = 0.5) -> None:
-        # TODO: validate threshold, store it, and call super().__init__(optimiser).
+        # TODO:
+        # 1. If not 0 < threshold < 1, raise ValueError with a message that mentions
+        #    "threshold".
+        # 2. self.threshold = threshold
+        # 3. super().__init__(optimiser)
         raise NotImplementedError
 
-    def fit(self, X: Array, y: Array) -> Self:
+    def fit(self, X: np.ndarray, y: np.ndarray) -> Self:
         """Learn the weights and bias that minimise the cross-entropy.
 
         Checks the labels, then fits as in :meth:`LinearModel.fit`.
@@ -131,10 +147,14 @@ class LogisticRegression(LinearModel):
             If ``y`` contains values other than 0 and 1, or for any of the
             reasons listed in :meth:`LinearModel.fit`.
         """
-        # TODO: check that y only contains 0 and 1, then return super().fit(X, y).
+        # TODO:
+        # 1. Check every label is 0 or 1: np.isin(y, [0, 1]).all(). If not, raise
+        #    ValueError saying labels must be 0 or 1.
+        # 2. Return super().fit(X, y). That does the shape checks, runs the optimiser
+        #    and stores w_, b_ and result_.
         raise NotImplementedError
 
-    def predict_proba(self, X: Array) -> Array:
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
         r"""Predict the probability that each example belongs to class 1.
 
         .. math::
@@ -160,9 +180,14 @@ class LogisticRegression(LinearModel):
             If ``X`` does not have the same number of features as the training
             data.
         """
+        # TODO:
+        # 1. self._check_is_fitted().
+        # 2. Check the number of features, as in LinearRegression.predict
+        #    (raise ValueError mentioning "features").
+        # 3. Return sigmoid(self._linear_score(X, self.w_, self.b_)).
         raise NotImplementedError
 
-    def predict(self, X: Array) -> Array:
+    def predict(self, X: np.ndarray) -> np.ndarray:
         r"""Predict class labels by thresholding the probability.
 
         .. math::
@@ -194,9 +219,13 @@ class LogisticRegression(LinearModel):
             If ``X`` does not have the same number of features as the training
             data.
         """
+        # TODO:
+        # 1. proba = self.predict_proba(X). This also runs the fitted and feature checks.
+        # 2. Apply the threshold with >= (so a probability of exactly 0.5 gives class 1).
+        # 3. Return 0/1 as floats: (proba >= self.threshold).astype(float).
         raise NotImplementedError
 
-    def _objective(self, params: Array, X: Array, y: Array) -> float:
+    def _objective(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
         r"""Binary cross-entropy.
 
         .. math::
@@ -226,9 +255,16 @@ class LogisticRegression(LinearModel):
         :math:`[\epsilon, 1 - \epsilon]` (e.g. :math:`\epsilon = 10^{-12}`)
         before taking logs.
         """
+        # TODO:
+        # 1. Unpack: w, b = self._unpack(params).
+        # 2. y_hat = sigmoid(self._linear_score(X, w, b)).
+        # 3. Clip so log() never sees exactly 0 or 1: eps = 1e-12,
+        #    y_hat = np.clip(y_hat, eps, 1 - eps).
+        # 4. Return the binary cross-entropy as a float:
+        #    -mean(y * log(y_hat) + (1 - y) * log(1 - y_hat)).
         raise NotImplementedError
 
-    def _gradient(self, params: Array, X: Array, y: Array) -> Array:
+    def _gradient(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> np.ndarray:
         r"""Gradient of the binary cross-entropy, averaged over the batch.
 
         For a batch of :math:`B` examples:
@@ -261,4 +297,10 @@ class LogisticRegression(LinearModel):
             \frac{\partial J}{\partial \mathbf{w}}\right)`, in the same layout
             as ``params``.
         """
+        # TODO: same steps as LinearRegression._gradient, with two differences:
+        # 1. Predictions go through the sigmoid: y_hat = sigmoid(self._linear_score(X, w, b)).
+        # 2. The factor is -1/B, not -2/B:
+        #    grad_b = -err.sum() / B
+        #    grad_w = -X.T @ err / B
+        # 3. Return self._pack(grad_w, grad_b).
         raise NotImplementedError

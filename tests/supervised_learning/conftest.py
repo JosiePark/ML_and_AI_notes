@@ -7,13 +7,12 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
-Array = np.ndarray
-ObjectiveFn = Callable[[Array, Array, Array], float]
+ObjectiveFn = Callable[[np.ndarray, np.ndarray, np.ndarray], float]
 
 
 def _central_difference(
-    objective_fn: ObjectiveFn, params: Array, X: Array, y: Array, h: float = 1e-6
-) -> Array:
+    objective_fn: ObjectiveFn, params: np.ndarray, X: np.ndarray, y: np.ndarray, h: float = 1e-6
+) -> np.ndarray:
     r"""Approximate :math:`\nabla J(\theta)` by central differences.
 
     .. math::
@@ -33,6 +32,6 @@ def _central_difference(
 
 
 @pytest.fixture
-def central_difference() -> Callable[..., Array]:
+def central_difference() -> Callable[..., np.ndarray]:
     """The central finite-difference gradient approximation, as a fixture."""
     return _central_difference

@@ -20,8 +20,6 @@ import pytest
 from ml_and_ai_notes.optimisation import BatchGradientDescent, OptimisationResult
 from ml_and_ai_notes.supervised_learning.logistic_regression import LogisticRegression, sigmoid
 
-Array = np.ndarray
-
 LN3 = math.log(3.0)
 
 
@@ -39,7 +37,7 @@ def _with_params(model: LogisticRegression, w: list[float], b: float) -> Logisti
 
 
 @pytest.fixture
-def tiny_data() -> tuple[Array, Array, Array]:
+def tiny_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Three examples with one feature and ``(b, w) = (0, ln 3)``.
 
     The scores are ``z = (ln 3, -ln 3, 0)``, so ``y_hat = (3/4, 1/4, 1/2)``.
@@ -52,7 +50,7 @@ def tiny_data() -> tuple[Array, Array, Array]:
 
 
 @pytest.fixture
-def classification_data() -> tuple[Array, Array]:
+def classification_data() -> tuple[np.ndarray, np.ndarray]:
     """60 examples, 2 features, labelled by the line ``1.5 x_1 - 2 x_2 + 0.5 = 0``.
 
     About 10% of labels are flipped, so the data are separable-ish rather than
@@ -395,7 +393,7 @@ class TestLogisticRegression:
         ],
         ids=["X-1d", "y-2d", "row-mismatch"],
     )
-    def test_fit_invalid_shapes_raise(self, X: Array, y: Array, name: str) -> None:
+    def test_fit_invalid_shapes_raise(self, X: np.ndarray, y: np.ndarray, name: str) -> None:
         with pytest.raises(ValueError, match=name):
             _model(n_epochs=2).fit(X, y)
 

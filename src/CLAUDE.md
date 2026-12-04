@@ -67,7 +67,7 @@ ml_and_ai_notes/
 ## Type hints
 
 - All public functions have full type hints, using `from __future__ import annotations` and modern syntax (`X | None`, `list[float]`).
-- Annotate arrays as `npt.NDArray[np.float64]` (`import numpy.typing as npt`).
+- Annotate arrays as plain `np.ndarray`. Do not use `numpy.typing` (`npt.NDArray`) or an alias such as `Array`. Shapes and dtypes are documented in the docstring instead.
 - Gradient and objective callbacks are typed with `collections.abc.Callable`.
 
 ## Docstrings
@@ -81,7 +81,7 @@ Use **NumPy-style** docstrings (rendered by `sphinx.ext.napoleon` and `sphinx-au
 - `Raises`, if it raises.
 
 ```python
-def mse(y: npt.NDArray[np.float64], y_hat: npt.NDArray[np.float64]) -> float:
+def mse(y: np.ndarray, y_hat: np.ndarray) -> float:
     r"""Mean squared error.
 
     .. math::

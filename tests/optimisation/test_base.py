@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pytest
 
-from ml_and_ai_notes.optimisation.base import Array, OptimisationResult, Optimiser
+from ml_and_ai_notes.optimisation.base import OptimisationResult, Optimiser
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -22,7 +22,7 @@ from ml_and_ai_notes.optimisation.base import Array, OptimisationResult, Optimis
 class _DummyOptimiser(Optimiser):
     """Minimal concrete optimiser: plain gradient descent."""
 
-    def _step(self, params: Array, grad: Array) -> Array:
+    def _step(self, params: np.ndarray, grad: np.ndarray) -> np.ndarray:
         return params - self.learning_rate * grad
 
 
@@ -31,9 +31,9 @@ class _ResetSpyOptimiser(_DummyOptimiser):
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)  # type: ignore[arg-type]
-        self.reset_calls: list[Array] = []
+        self.reset_calls: list[np.ndarray] = []
 
-    def _reset(self, params: Array) -> None:
+    def _reset(self, params: np.ndarray) -> None:
         self.reset_calls.append(params.copy())
 
 
@@ -41,18 +41,18 @@ class _GradSpy:
     """A ``grad_fn`` that records copies of its arguments and returns zeros."""
 
     def __init__(self) -> None:
-        self.params: list[Array] = []
-        self.X_batches: list[Array] = []
-        self.y_batches: list[Array] = []
+        self.params: list[np.ndarray] = []
+        self.X_batches: list[np.ndarray] = []
+        self.y_batches: list[np.ndarray] = []
 
-    def __call__(self, params: Array, X_batch: Array, y_batch: Array) -> Array:
+    def __call__(self, params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
         self.params.append(params.copy())
         self.X_batches.append(X_batch.copy())
         self.y_batches.append(y_batch.copy())
         return np.zeros_like(params)
 
 
-def _indexed_data(n_samples: int) -> tuple[Array, Array]:
+def _indexed_data(n_samples: int) -> tuple[np.ndarray, np.ndarray]:
     """Data whose rows identify themselves: ``X[i] = [i, -i]`` and ``y[i] = i``.
 
     This makes it possible to tell from a batch which rows it contains, and to
@@ -66,34 +66,34 @@ def _scripted_objective(values: list[float]):
     """An ``objective_fn`` that ignores its inputs and returns ``values`` in order."""
     it = iter(values)
 
-    def objective_fn(params: Array, X: Array, y: Array) -> float:
+    def objective_fn(params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
         return next(it)
 
     return objective_fn
 
 
-def _zero_grad(params: Array, X_batch: Array, y_batch: Array) -> Array:
+def _zero_grad(params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
     return np.zeros_like(params)
 
 
-def _design(X: Array) -> Array:
+def _design(X: np.ndarray) -> np.ndarray:
     """Prepend a column of ones, matching the params layout ``[b, w_1, ..., w_p]``."""
     return np.column_stack([np.ones(X.shape[0]), X])
 
 
-def _mse_grad(params: Array, X_batch: Array, y_batch: Array) -> Array:
+def _mse_grad(params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
     r"""Gradient of the MSE, :math:`-\frac{2}{B} \tilde{X}^T (y - \tilde{X}\theta)`."""
     Xt = _design(X_batch)
     return -2.0 / len(y_batch) * Xt.T @ (y_batch - Xt @ params)
 
 
-def _mse(params: Array, X: Array, y: Array) -> float:
+def _mse(params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
     Xt = _design(X)
     return float(np.mean((y - Xt @ params) ** 2))
 
 
 @pytest.fixture
-def regression_data() -> tuple[Array, Array, Array]:
+def regression_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """A small, well-conditioned problem ``y = 1 + 2 x_1 - 3 x_2`` (+ noise).
 
     Returns ``X`` of shape (40, 2), noisy targets, and noiseless targets.
@@ -189,7 +189,9 @@ class TestOptimiser:
         ],
         ids=["X-1d", "X-3d", "y-2d", "params0-2d", "row-mismatch"],
     )
-    def test_invalid_shapes_raise(self, X: Array, y: Array, params0: Array, name: str) -> None:
+    def test_invalid_shapes_raise(
+        self, X: np.ndarray, y: np.ndarray, params0: np.ndarray, name: str
+    ) -> None:
         optimiser = _DummyOptimiser(n_epochs=1)
 
         with pytest.raises(ValueError, match=name):
@@ -209,10 +211,10 @@ class TestOptimiser:
         params0 = np.array([3.0, 1.0])  # theta_0 - t = [2, 2], J_0 = 4
         X, y = _indexed_data(3)  # unused by grad_fn and objective_fn
 
-        def grad_fn(params: Array, X_batch: Array, y_batch: Array) -> Array:
+        def grad_fn(params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
             return params - target
 
-        def objective_fn(params: Array, X: Array, y: Array) -> float:
+        def objective_fn(params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
             return 0.5 * float(np.sum((params - target) ** 2))
 
         optimiser = _DummyOptimiser(learning_rate=0.5, n_epochs=4)
@@ -265,9 +267,9 @@ class TestOptimiser:
 
     def test_objective_fn_receives_full_training_set(self) -> None:
         X, y = _indexed_data(10)
-        seen: list[tuple[Array, Array]] = []
+        seen: list[tuple[np.ndarray, np.ndarray]] = []
 
-        def objective_fn(params: Array, X_full: Array, y_full: Array) -> float:
+        def objective_fn(params: np.ndarray, X_full: np.ndarray, y_full: np.ndarray) -> float:
             seen.append((X_full.copy(), y_full.copy()))
             return 0.0
 
@@ -543,9 +545,9 @@ class TestOptimiser:
     def test_grad_fn_receives_current_params(self) -> None:
         """Each call sees the parameters produced by the previous ``_step``."""
         X, y = _indexed_data(4)
-        seen: list[Array] = []
+        seen: list[np.ndarray] = []
 
-        def grad_fn(params: Array, X_batch: Array, y_batch: Array) -> Array:
+        def grad_fn(params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
             seen.append(params.copy())
             return np.ones_like(params)
 

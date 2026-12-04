@@ -14,7 +14,7 @@ import math
 import numpy as np
 import pytest
 
-from ml_and_ai_notes.optimisation.base import Array, Optimiser
+from ml_and_ai_notes.optimisation.base import Optimiser
 from ml_and_ai_notes.optimisation.gradient_descent import (
     BatchGradientDescent,
     MiniBatchGradientDescent,
@@ -32,36 +32,36 @@ ALL_IDS = ["batch", "sgd", "mini-batch"]
 class _GradSpy:
     """A ``grad_fn`` that records the batches it receives and returns a fixed gradient."""
 
-    def __init__(self, grad: Array | None = None) -> None:
+    def __init__(self, grad: np.ndarray | None = None) -> None:
         self.grad = grad
-        self.y_batches: list[Array] = []
+        self.y_batches: list[np.ndarray] = []
         self.X_shapes: list[tuple[int, ...]] = []
 
-    def __call__(self, params: Array, X_batch: Array, y_batch: Array) -> Array:
+    def __call__(self, params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
         self.y_batches.append(y_batch.copy())
         self.X_shapes.append(X_batch.shape)
         return np.zeros_like(params) if self.grad is None else self.grad.copy()
 
 
-def _indexed_data(n_samples: int) -> tuple[Array, Array]:
+def _indexed_data(n_samples: int) -> tuple[np.ndarray, np.ndarray]:
     """``X[i] = [i, -i]`` and ``y[i] = i``, so each batch shows which rows it holds."""
     idx = np.arange(n_samples, dtype=np.float64)
     return np.column_stack([idx, -idx]), idx.copy()
 
 
-def _design(X: Array) -> Array:
+def _design(X: np.ndarray) -> np.ndarray:
     """Prepend a column of ones, matching the params layout ``[b, w_1, ..., w_p]``."""
     return np.column_stack([np.ones(X.shape[0]), X])
 
 
-def _mse_grad(params: Array, X_batch: Array, y_batch: Array) -> Array:
+def _mse_grad(params: np.ndarray, X_batch: np.ndarray, y_batch: np.ndarray) -> np.ndarray:
     r"""Gradient of the batch MSE, :math:`-\frac{2}{B} \tilde{X}^T (y - \tilde{X}\theta)`."""
     Xt = _design(X_batch)
     return -2.0 / len(y_batch) * Xt.T @ (y_batch - Xt @ params)
 
 
 @pytest.fixture
-def regression_data() -> tuple[Array, Array, Array]:
+def regression_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """A small, well-conditioned problem ``y = 1 + 2 x_1 - 3 x_2`` (+ noise).
 
     Returns ``X`` of shape (40, 2), noisy targets, and noiseless targets.

@@ -18,8 +18,6 @@ import pytest
 from ml_and_ai_notes.optimisation import BatchGradientDescent, OptimisationResult
 from ml_and_ai_notes.supervised_learning.base import LinearModel
 
-Array = np.ndarray
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -28,15 +26,15 @@ Array = np.ndarray
 class _DummyLinearModel(LinearModel):
     """Minimal concrete linear model: identity prediction, MSE objective."""
 
-    def predict(self, X: Array) -> Array:
+    def predict(self, X: np.ndarray) -> np.ndarray:
         self._check_is_fitted()
         return self._linear_score(X, self.w_, self.b_)
 
-    def _objective(self, params: Array, X: Array, y: Array) -> float:
+    def _objective(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
         residual = y - (params[0] + X @ params[1:])
         return float(np.mean(residual**2))
 
-    def _gradient(self, params: Array, X: Array, y: Array) -> Array:
+    def _gradient(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> np.ndarray:
         residual = y - (params[0] + X @ params[1:])
         return -2.0 / len(y) * np.concatenate([[residual.sum()], X.T @ residual])
 
@@ -44,7 +42,7 @@ class _DummyLinearModel(LinearModel):
 class _FakeOptimiser:
     """Stands in for an ``Optimiser``: records the call and returns ``params_out``."""
 
-    def __init__(self, params_out: Array) -> None:
+    def __init__(self, params_out: np.ndarray) -> None:
         self.params_out = params_out
         self.calls: list[dict[str, object]] = []
 
@@ -64,7 +62,7 @@ class _FakeOptimiser:
 
 
 @pytest.fixture
-def small_data() -> tuple[Array, Array]:
+def small_data() -> tuple[np.ndarray, np.ndarray]:
     """Three examples with two features."""
     X = np.array([[1.0, 2.0], [3.0, -1.0], [0.5, 0.0]])
     y = np.array([1.0, -2.0, 0.5])
@@ -125,7 +123,7 @@ class TestLinearModel:
         [(np.array([2.0, -3.5, 0.25]), -1.5), (np.array([7.0]), 0.0)],
         ids=["three-features", "one-feature"],
     )
-    def test_pack_unpack_round_trip(self, w: Array, b: float) -> None:
+    def test_pack_unpack_round_trip(self, w: np.ndarray, b: float) -> None:
         """``_unpack(_pack(w, b))`` returns ``(w, b)`` unchanged."""
         w_out, b_out = LinearModel._unpack(LinearModel._pack(w, b))
 
@@ -229,7 +227,7 @@ class TestLinearModel:
         ],
         ids=["X-1d", "y-2d", "row-mismatch"],
     )
-    def test_fit_invalid_shapes_raise(self, X: Array, y: Array, name: str) -> None:
+    def test_fit_invalid_shapes_raise(self, X: np.ndarray, y: np.ndarray, name: str) -> None:
         model = _DummyLinearModel(_FakeOptimiser(np.zeros(3)))  # type: ignore[arg-type]
 
         with pytest.raises(ValueError, match=name):

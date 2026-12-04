@@ -7,18 +7,15 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
-import numpy.typing as npt
 
-Array = npt.NDArray[np.float64]
-
-GradientFn = Callable[[Array, Array, Array], Array]
+GradientFn = Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray]
 """Signature of a gradient function: ``grad_fn(params, X_batch, y_batch) -> grad``.
 
 ``grad`` has the same shape as ``params``. It is the gradient of the objective,
 evaluated on the given batch of examples only.
 """
 
-ObjectiveFn = Callable[[Array, Array, Array], float]
+ObjectiveFn = Callable[[np.ndarray, np.ndarray, np.ndarray], float]
 """Signature of an objective function: ``objective_fn(params, X, y) -> J``.
 
 Returns the value of the objective (e.g. the mean squared error) for the given
@@ -48,7 +45,7 @@ class OptimisationResult:
         the full number of epochs.
     """
 
-    params: Array
+    params: np.ndarray
     history: list[float] = field(default_factory=list[float])
     n_epochs: int = 0
     converged: bool = False
@@ -138,15 +135,27 @@ class Optimiser(ABC):
         tol: float | None = None,
         rng: np.random.Generator | None = None,
     ) -> None:
-        # TODO: validate the arguments and store them as attributes.
-        raise NotImplementedError
+        if learning_rate <= 0:
+            raise ValueError(f"learning_rate must be positive, got {learning_rate}")
+        if n_epochs < 1:
+            raise ValueError(f"n_epochs must be at least 1, got {n_epochs}")
+        if batch_size is not None and batch_size < 1:
+            raise ValueError(f"batch_size must be at least 1 or None, got {batch_size}")
+        if tol is not None and tol < 0:
+            raise ValueError(f"tol must be non-negative or None, got {tol}")
+
+        self.learning_rate = learning_rate
+        self.n_epochs = n_epochs
+        self.batch_size = batch_size
+        self.tol = tol
+        self.rng = rng if rng is not None else np.random.default_rng()
 
     def minimise(
         self,
         grad_fn: GradientFn,
-        params0: Array,
-        X: Array,
-        y: Array,
+        params0: np.ndarray,
+        X: np.ndarray,
+        y: np.ndarray,
         objective_fn: ObjectiveFn | None = None,
     ) -> OptimisationResult:
         r"""Find the parameters that minimise the objective.
@@ -199,19 +208,50 @@ class Optimiser(ABC):
             If ``X`` is not 2-D, ``y`` or ``params0`` is not 1-D, or ``X`` and
             ``y`` have different numbers of rows.
         """
-        # TODO:
-        # 1. Validate shapes and copy params0.
-        # 2. Call self._reset(params).
-        # 3. For each epoch:
-        #      for X_batch, y_batch in self._batches(X, y):
-        #          grad = grad_fn(params, X_batch, y_batch)
-        #          params = self._step(params, grad)
-        #      if objective_fn is given: append objective_fn(params, X, y) to history
-        #      if self._has_converged(history): stop early
-        # 4. Return an OptimisationResult.
-        raise NotImplementedError
+        # 1. Validate shapes. Work on a float copy so params0 is never modified.
+        if X.ndim != 2:
+            raise ValueError(f"X must be 2-D (n_samples, n_features), got shape {X.shape}")
+        if y.ndim != 1:
+            raise ValueError(f"y must be 1-D (n_samples,), got shape {y.shape}")
+        if params0.ndim != 1:
+            raise ValueError(f"params0 must be 1-D (n_params,), got shape {params0.shape}")
+        if X.shape[0] != y.shape[0]:
+            raise ValueError(
+                f"X and y must have the same number of rows, "
+                f"got X with {X.shape[0]} rows and y with {y.shape[0]}"
+            )
+        params = np.array(params0, dtype=np.float64, copy=True)
 
-    def _batches(self, X: Array, y: Array) -> Iterator[tuple[Array, Array]]:
+        # 2. Clear any state left over from a previous run (e.g. momentum).
+        self._reset(params)
+
+        history: list[float] = []
+        converged = False
+        epochs_run = 0
+
+        # 3. One epoch = one pass over the data, split into batches by batch_size.
+        for _ in range(self.n_epochs):
+            for X_batch, y_batch in self._batches(X, y):
+                grad = grad_fn(params, X_batch, y_batch)
+                params = self._step(params, grad)
+            epochs_run += 1
+
+            # Evaluate J on the full training set, then check for early stopping.
+            if objective_fn is not None:
+                history.append(float(objective_fn(params, X, y)))
+                if self._has_converged(history):
+                    converged = True
+                    break
+
+        # 4. Package the result.
+        return OptimisationResult(
+            params=params,
+            history=history,
+            n_epochs=epochs_run,
+            converged=converged,
+        )
+
+    def _batches(self, X: np.ndarray, y: np.ndarray) -> Iterator[tuple[np.ndarray, np.ndarray]]:
         """Split the training data into the batches for one epoch.
 
         Parameters
@@ -235,7 +275,17 @@ class Optimiser(ABC):
         shuffling. Otherwise, shuffle the row indices with ``self.rng``, then
         yield consecutive slices of ``batch_size`` rows.
         """
-        raise NotImplementedError
+        # Batch gradient descent: the whole dataset, in its original order.
+        if self.batch_size is None:
+            yield X, y
+            return
+
+        # Mini-batch / SGD: a new random order every epoch, so batches differ.
+        # Indexing X and y with the same indices keeps their rows aligned.
+        order = self.rng.permutation(X.shape[0])
+        for start in range(0, X.shape[0], self.batch_size):
+            idx = order[start : start + self.batch_size]
+            yield X[idx], y[idx]
 
     def _has_converged(self, history: list[float]) -> bool:
         """Decide whether to stop early.
@@ -252,9 +302,12 @@ class Optimiser(ABC):
             last epoch decreased the objective by less than ``tol``.
             ``False`` otherwise.
         """
-        raise NotImplementedError
+        if self.tol is None or len(history) < 2:
+            return False
+        decrease = history[-2] - history[-1]
+        return decrease < self.tol
 
-    def _reset(self, params: Array) -> None:  # noqa: B027
+    def _reset(self, params: np.ndarray) -> None:  # noqa: B027
         """Clear any internal state before a new run.
 
         Called once at the start of :meth:`minimise`. Plain gradient descent
@@ -270,7 +323,7 @@ class Optimiser(ABC):
         """
 
     @abstractmethod
-    def _step(self, params: Array, grad: Array) -> Array:
+    def _step(self, params: np.ndarray, grad: np.ndarray) -> np.ndarray:
         r"""Apply one update to the parameters. Each optimiser defines this.
 
         For plain gradient descent this is

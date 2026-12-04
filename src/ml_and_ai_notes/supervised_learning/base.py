@@ -5,7 +5,9 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Self
 
-from ..optimisation.base import Array, OptimisationResult, Optimiser
+import numpy as np
+
+from ..optimisation.base import OptimisationResult, Optimiser
 
 
 class LinearModel(ABC):
@@ -68,15 +70,17 @@ class LinearModel(ABC):
     """
 
     optimiser: Optimiser | None
-    w_: Array
+    w_: np.ndarray
     b_: float
     result_: OptimisationResult | None
 
     def __init__(self, optimiser: Optimiser | None) -> None:
-        # TODO: store the optimiser.
+        # TODO:
+        # 1. Store the optimiser: self.optimiser = optimiser.
+        #    No validation here; fit() checks for None.
         raise NotImplementedError
 
-    def fit(self, X: Array, y: Array) -> Self:
+    def fit(self, X: np.ndarray, y: np.ndarray) -> Self:
         r"""Learn the weights and bias from training data.
 
         Finds :math:`\hat{\mathbf{w}}, \hat{b} = \arg\min_{\mathbf{w}, b} J(\mathbf{w}, b)`
@@ -103,17 +107,29 @@ class LinearModel(ABC):
             If ``X`` is not 2-D, ``y`` is not 1-D, ``X`` and ``y`` have
             different numbers of rows, or ``self.optimiser`` is ``None``.
         """
-        # TODO:
-        # 1. Validate X and y.
-        # 2. Check self.optimiser is not None.
-        # 3. params0 = zeros of length n_features + 1.
-        # 4. result = self.optimiser.minimise(self._gradient, params0, X, y, self._objective)
-        # 5. Store self.w_, self.b_ (via self._unpack) and self.result_.
-        # 6. Return self.
-        raise NotImplementedError
+        if X.ndim != 2:
+            raise ValueError(f"X must be 2-D (n_samples, n_features), got shape {X.shape}")
+        if y.ndim != 1:
+            raise ValueError(f"y must be 1-D (n_samples,), got shape {y.shape}")
+        if X.shape[0] != y.shape[0]:
+            raise ValueError(
+                f"X and y must have the same number of rows, "
+                f"got X with {X.shape[0]} rows and y with {y.shape[0]}"
+            )
+
+        if self.optimiser is None:
+            # TODO: raise ValueError instead of AttributeError, to match the docstring
+            # and the tests. Keep the word "optimiser" in the message.
+            raise AttributeError("No optimiser initialised")
+
+        params0 = np.zeros(X.shape[1] + 1)
+        result = self.optimiser.minimise(self._gradient, params0, X, y, self._objective)
+        self.w_, self.b_ = self._unpack(result.params)
+        self.result_ = result
+        return self
 
     @abstractmethod
-    def predict(self, X: Array) -> Array:
+    def predict(self, X: np.ndarray) -> np.ndarray:
         """Predict targets for new examples. Each model defines this.
 
         Parameters
@@ -137,7 +153,7 @@ class LinearModel(ABC):
         """
 
     @abstractmethod
-    def _objective(self, params: Array, X: Array, y: Array) -> float:
+    def _objective(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> float:
         """Compute the objective :math:`J` for the given parameters.
 
         Passed to the optimiser as its ``objective_fn``. The optimiser calls it
@@ -160,7 +176,7 @@ class LinearModel(ABC):
         """
 
     @abstractmethod
-    def _gradient(self, params: Array, X: Array, y: Array) -> Array:
+    def _gradient(self, params: np.ndarray, X: np.ndarray, y: np.ndarray) -> np.ndarray:
         r"""Compute the gradient of the objective for the given parameters.
 
         Passed to the optimiser as its ``grad_fn``. The optimiser calls it on
@@ -188,7 +204,7 @@ class LinearModel(ABC):
         """
 
     @staticmethod
-    def _linear_score(X: Array, w: Array, b: float) -> Array:
+    def _linear_score(X: np.ndarray, w: np.ndarray, b: float) -> np.ndarray:
         r"""Compute the linear score :math:`z_i = \mathbf{w}^\top \mathbf{x}_i + b`.
 
         Parameters
@@ -205,10 +221,14 @@ class LinearModel(ABC):
         ndarray of shape (n_samples,)
             One score per row of ``X``, i.e. :math:`X\mathbf{w} + b`.
         """
+        # TODO:
+        # 1. Compute z = X w + b in one line: X @ w + b.
+        #    X @ w has shape (n_samples,); adding the scalar b broadcasts it to every row.
+        # 2. Return z.
         raise NotImplementedError
 
     @staticmethod
-    def _pack(w: Array, b: float) -> Array:
+    def _pack(w: np.ndarray, b: float) -> np.ndarray:
         """Combine the weights and bias into one parameter vector.
 
         Parameters
@@ -223,10 +243,14 @@ class LinearModel(ABC):
         ndarray of shape (n_features + 1,)
             ``(b, w_1, ..., w_p)``.
         """
+        # TODO:
+        # 1. Build one array with the bias first, then the weights: [b, w_1, ..., w_p].
+        #    np.concatenate([[b], w]) does this and returns a new array (w is not modified).
+        # 2. Return it.
         raise NotImplementedError
 
     @staticmethod
-    def _unpack(params: Array) -> tuple[Array, float]:
+    def _unpack(params: np.ndarray) -> tuple[np.ndarray, float]:
         """Split a parameter vector into weights and bias.
 
         The inverse of :meth:`_pack`.
@@ -243,6 +267,11 @@ class LinearModel(ABC):
         b : float
             The bias, ``params[0]``.
         """
+        # TODO:
+        # 1. b = float(params[0])  -> the first entry, as a plain Python float.
+        # 2. w = params[1:].copy() -> everything after it. The .copy() stops w sharing
+        #    memory with params (a slice is a view).
+        # 3. Return (w, b), in that order, to match the type hint.
         raise NotImplementedError
 
     def _check_is_fitted(self) -> None:
@@ -256,4 +285,9 @@ class LinearModel(ABC):
         RuntimeError
             If ``w_`` and ``b_`` have not been set.
         """
+        # TODO:
+        # 1. w_ and b_ only exist once fit() has set them, so check for the attribute,
+        #    e.g. hasattr(self, "w_").
+        # 2. If it is missing, raise RuntimeError with a message such as
+        #    f"{type(self).__name__} is not fitted yet; call fit(X, y) first".
         raise NotImplementedError

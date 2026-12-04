@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .base import Array, Optimiser
+from .base import Optimiser
 
 
 class BatchGradientDescent(Optimiser):
@@ -77,7 +77,7 @@ class BatchGradientDescent(Optimiser):
             rng=None,
         )
 
-    def _step(self, params: Array, grad: Array) -> Array:
+    def _step(self, params: np.ndarray, grad: np.ndarray) -> np.ndarray:
         r"""Take one step against the full-batch gradient.
 
         Parameters
@@ -153,7 +153,7 @@ class StochasticGradientDescent(Optimiser):
             rng=rng,
         )
 
-    def _step(self, params: Array, grad: Array) -> Array:
+    def _step(self, params: np.ndarray, grad: np.ndarray) -> np.ndarray:
         r"""Take one step against a single example's gradient.
 
         Parameters
@@ -242,7 +242,7 @@ class MiniBatchGradientDescent(Optimiser):
             rng=rng,
         )
 
-    def _step(self, params: Array, grad: Array) -> Array:
+    def _step(self, params: np.ndarray, grad: np.ndarray) -> np.ndarray:
         r"""Take one step against the mini-batch gradient.
 
         Parameters
