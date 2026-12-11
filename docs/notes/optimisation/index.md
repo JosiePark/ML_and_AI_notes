@@ -8,10 +8,16 @@ How models find good parameters: minimising an objective function.
 :maxdepth: 1
 
 gradient_descent
+newtons_method
 ```
 
 ## Planned
 
-1. Momentum and adaptive methods (`momentum_and_adaptive.ipynb`): momentum, RMSProp, Adam
-2. Convexity (`convexity.ipynb`)
-3. Second-order methods (`second_order.ipynb`): Newton's method, quasi-Newton methods (L-BFGS)
+The full reading order for this section is: gradient descent, convexity, Newton's method,
+quasi-Newton methods, then momentum and adaptive methods. Each one answers a problem raised by the
+one before.
+
+1. Convexity (`convexity.ipynb`): when a minimum is global; the Hessian test for convexity. Read
+   between gradient descent and Newton's method.
+2. Quasi-Newton methods (`quasi_newton.ipynb`): BFGS, L-BFGS
+3. Momentum and adaptive methods (`momentum_and_adaptive.ipynb`): momentum, RMSProp, Adam
