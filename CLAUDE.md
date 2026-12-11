@@ -1,6 +1,6 @@
 # ML and AI Notes
 
-Notes on machine learning and AI, published as a Sphinx site (`docs/`), with from-scratch Python implementations in `src/ml_and_ai_notes` and tests in `tests/`. The standards for code and tests are in `src/CLAUDE.md` and `tests/CLAUDE.md`.
+Notes on machine learning and AI, published as a Sphinx site (`docs/`), with from-scratch Python implementations in `src/ml_and_ai_notes` and tests in `tests/`. The standards for writing notes are in `docs/CLAUDE.md` (with notation in `docs/notation.md`), and for code and tests in `src/CLAUDE.md` and `tests/CLAUDE.md`.
 
 ## Git
 
