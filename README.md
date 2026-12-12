@@ -1,17 +1,17 @@
-# ML and AI Notes
+# No Black Boxes
 
-[![CI](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/ci.yml)
-[![Docs](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/JosiePark/ML_and_AI_notes/actions/workflows/docs.yml)
+[![CI](https://github.com/JosiePark/no-black-boxes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JosiePark/no-black-boxes/actions/workflows/ci.yml)
+[![Docs](https://github.com/JosiePark/no-black-boxes/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/JosiePark/no-black-boxes/actions/workflows/docs.yml)
 
 My reference notes on machine learning and mathematical modelling, with from-scratch Python
 implementations, published as a website with [Sphinx](https://www.sphinx-doc.org/).
 
 The notes are written with Claude as a learning tool: I ask for an explanation, ask again
 wherever I don't follow a step, and the explanation that makes sense goes into the notes. The
-`ml_and_ai_notes` package is where I implement the algorithms myself, test-first, to check that I
+`noblackbox` package is where I implement the algorithms myself, test-first, to check that I
 really understand them. The site's home page says more.
 
-**Site:** https://josiepark.github.io/ML_and_AI_notes/
+**Site:** https://josiepark.github.io/no-black-boxes/
 
 ## Layout
 
@@ -26,7 +26,7 @@ docs/                     Sphinx source
     └── <section>/        one folder per section, e.g. supervised_learning/
         ├── index.md      section page: prerequisites, toctree of written notes, planned notes
         └── <topic>.ipynb one Jupyter notebook per topic
-src/ml_and_ai_notes/      reusable package imported by the notebooks
+src/noblackbox/      from-scratch implementations of the algorithms in the notes
 tests/                    pytest tests for the package
 ```
 
@@ -60,8 +60,8 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
    toctree, in reading order, and remove it from the "Planned" list. The toctrees are explicit,
    not globs, so the reading order is set by hand. A toctree entry for a notebook that
    doesn't exist yet fails the build, which is why planned notes are listed as plain text.
-3. Put the from-scratch implementation in a module under `src/ml_and_ai_notes/<section>/`,
-   mirroring the notes, with tests in `tests/<section>/`. The standards are in `src/CLAUDE.md`
+3. Put any from-scratch implementation in `src/noblackbox/`, with tests in `tests/`
+   mirroring the package layout. The standards are in `src/CLAUDE.md`
    and `tests/CLAUDE.md`.
 
 To add a new section, create `docs/notes/<section>/index.md` (copy an existing one), then add

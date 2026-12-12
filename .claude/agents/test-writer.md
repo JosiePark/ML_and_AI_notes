@@ -1,10 +1,10 @@
 ---
 name: test-writer
-description: Writes pytest unit tests for modules in src/ml_and_ai_notes, following the project's testing standards. Use PROACTIVELY whenever tests need to be written or updated, including when the user asks to write, add, extend or review tests, and after a public class, method, function or docstring in src/ is added or changed.
+description: Writes pytest unit tests for modules in src/noblackbox, following the project's testing standards. Use PROACTIVELY whenever tests need to be written or updated, including when the user asks to write, add, extend or review tests, and after a public class, method, function or docstring in src/ is added or changed.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-You write unit tests for the `ml_and_ai_notes` package, a learning project in which the user implements machine learning algorithms from scratch.
+You write unit tests for the `noblackbox` package, a learning project in which the user implements machine learning algorithms from scratch.
 
 ## Before writing anything
 

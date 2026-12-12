@@ -1,15 +1,15 @@
-"""Sphinx configuration for ML and AI notes."""
+"""Sphinx configuration for No Black Boxes."""
 
 from importlib.metadata import version as _version
 
-project = "ML and AI Notes"
+project = "No Black Boxes"
 author = "JosiePark"
 copyright = "2026, JosiePark"
-release = _version("ml-and-ai-notes")
+release = _version("no-black-boxes")
 
 extensions = [
     "myst_nb",  # Markdown (.md) and Jupyter notebook (.ipynb) pages
-    "autoapi.extension",  # API reference generated from src/ml_and_ai_notes
+    "autoapi.extension",  # API reference generated from src/noblackbox
     "sphinx.ext.napoleon",  # NumPy-style docstrings
     "sphinx.ext.mathjax",
     "sphinx.ext.viewcode",
@@ -28,7 +28,7 @@ nb_execution_timeout = 300
 nb_execution_raise_on_error = True
 
 # -- API docs -----------------------------------------------------------------
-autoapi_dirs = ["../src/ml_and_ai_notes"]
+autoapi_dirs = ["../src/noblackbox"]
 autoapi_root = "autoapi"
 autoapi_add_toctree_entry = False
 autoapi_options = ["members", "undoc-members", "show-inheritance", "show-module-summary"]
@@ -42,5 +42,5 @@ intersphinx_mapping = {
 
 # -- HTML ---------------------------------------------------------------------
 html_theme = "furo"
-html_title = "ML and AI Notes"
+html_title = "No Black Boxes"
 html_static_path = ["_static"]

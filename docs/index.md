@@ -1,4 +1,4 @@
-# ML and AI Notes
+# No Black Boxes
 
 My reference notes on machine learning and mathematical modelling, written so that I
 actually understand them.
@@ -29,7 +29,7 @@ understanding does.
 
 ## Learning by building
 
-Alongside the notes, I'm writing `ml_and_ai_notes`, a Python package of from-scratch
+Alongside the notes, I'm writing `noblackbox`, a Python package of from-scratch
 implementations of the algorithms the notes describe, using only NumPy. Implementing
 a method myself, test-first, is how I check that I really understand it: if I can't
 build it, I don't understand it yet. The API reference documents what has been built
@@ -56,5 +56,5 @@ notes/index
 :caption: Reference
 
 notation
-autoapi/ml_and_ai_notes/index
+autoapi/noblackbox/index
 ```

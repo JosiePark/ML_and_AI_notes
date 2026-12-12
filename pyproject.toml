@@ -1,5 +1,5 @@
 [project]
-name = "ml-and-ai-notes"
+name = "no-black-boxes"
 version = "0.1.0"
 description = "Notes and Python implementations of ML and AI algorithms, published with Sphinx"
 readme = "README.md"
@@ -15,6 +15,10 @@ dependencies = [
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The import name differs from the distribution name (no-black-boxes).
+module-name = "noblackbox"
 
 [dependency-groups]
 dev = [
@@ -47,4 +51,4 @@ select = ["E", "F", "I", "B", "UP", "NPY"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=ml_and_ai_notes --cov-report=term-missing"
+addopts = "--cov=noblackbox --cov-report=term-missing"

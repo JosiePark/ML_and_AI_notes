@@ -1,28 +1,28 @@
 # Coding standards for `src/`
 
-These standards apply to the `ml_and_ai_notes` package. The package contains from-scratch implementations of the algorithms explained in the notes (`docs/notes/`). The goal is **clarity for learning**, so prefer readable code that mirrors the maths over clever or highly optimised code.
+These standards apply to the `noblackbox` package. The package contains from-scratch implementations of the algorithms explained in the notes (`docs/notes/`). The goal is **clarity for learning**, so prefer readable code that mirrors the maths over clever or highly optimised code.
 
-## Package layout
+## Package structure
 
-```
-ml_and_ai_notes/
-├── optimisation/
-│   ├── base.py                 # Optimiser: abstract parent, runs the training loop
-│   └── gradient_descent.py     # BatchGradientDescent, StochasticGradientDescent, MiniBatchGradientDescent
-└── supervised_learning/
-    ├── base.py                 # LinearModel: abstract parent, fit() via an optimiser
-    ├── linear_regression.py    # LinearRegression
-    └── logistic_regression.py  # LogisticRegression, sigmoid
-```
+Organise the package however suits the code; it does not have to follow the structure of the notes. To see what exists, look at `src/noblackbox/` itself.
 
-- **Package names follow the notes.** Folders in `src/ml_and_ai_notes/` mirror `docs/notes/` (e.g. `supervised_learning/`), and each model's module matches its notebook (`linear_regression.py` ↔ `linear_regression.ipynb`). Future areas get their own package, e.g. `unsupervised_learning/`.
-- **Models and optimisers are connected by composition.** A model takes an optimiser in its constructor and passes its own `_gradient` and `_objective` methods to `optimiser.minimise`. The model computes the gradient, and the optimiser decides how to step.
-
-- **Model-agnostic code goes in `optimisation/`.** Optimisers must not know which model they are optimising. They take a gradient function as an argument and never import from `supervised_learning/`.
-- **Model-specific code goes in that model's module.** This includes the prediction function, objective, gradient, and any closed-form solver.
-- Imports go one way only: `supervised_learning` may import from `optimisation`, never the reverse.
+- **Each family of classes has a `base.py`** holding its abstract parent class and anything its members share (see "Object-oriented design").
+- **Never create a circular import.** If two packages need the same code, it belongs in whichever one the other already depends on, or in a shared module.
 - Every package directory has an `__init__.py` with a one-line module docstring.
 - Use UK spelling in names and docs (`optimisation`, `minimise`), to match the notes.
+
+## Separating what is fitted from how
+
+The notes separate **what is minimised** (a model's objective $J$) from **how it is minimised** (an optimiser). The code keeps the same split, so any optimiser works with any model.
+
+- **An objective is its own object.** It holds one dataset and exposes, through an abstract interface:
+  - the number of examples $n$;
+  - its value $J(\boldsymbol{\theta})$;
+  - its gradient $\nabla J(\boldsymbol{\theta})$, optionally over a subset of examples given by their indices, which is how mini-batch methods work.
+- **Higher derivatives are an opt-in subclass, not an optional method.** An objective that also provides the Hessian $\mathbf{H}(\boldsymbol{\theta})$ subclasses the basic interface. An optimiser that needs the Hessian accepts only that subclass and raises `TypeError` otherwise. Never add a method that raises `NotImplementedError` to mean "not supported": the test hook in `tests/conftest.py` would hide it as "not implemented yet".
+- **Optimisers work on one flat parameter vector $\boldsymbol{\theta}$**, as the optimisation notes do, and never know which model they are optimising. They return a dataclass result: the final $\boldsymbol{\theta}$, the objective's history, the number of iterations and whether they converged.
+- **Models own their objective and their parameters.** A model's `fit(X, y)` builds its objective from the data, passes it to its optimiser, and unpacks $\boldsymbol{\theta}$ into named attributes (e.g. `w_` and `b_`). Everything specific to a model (its prediction function, objective and derivatives, and any closed-form solver) lives in that model's module.
+- **A closed-form solution, if one exists, is part of the model**, used when no optimiser is given. Each model documents what it does with `optimiser=None`.
 
 ## Dependencies
 
@@ -34,8 +34,8 @@ ml_and_ai_notes/
 
 - Ruff (configured in `pyproject.toml`) is the source of truth for formatting, import order and lint rules. Run `uv run ruff check src tests` and `uv run ruff format src tests` before finishing.
 - Prefer **object-oriented** code. See "Object-oriented design" below.
-- Name variables after the notation in the notes where it is standard: `X`, `y`, `y_hat`, `w`, `b`, `learning_rate` (not `eta` or `lr` in public signatures).
-- Vectorise with NumPy. Avoid Python loops over samples, except where the loop is the algorithm (e.g. iterating over mini-batches).
+- Name variables after the notation in `docs/notation.md`: `X`, `y`, `y_hat`, `w`, `b`, `z`, `theta`, `n`, `d`. Public constructor arguments use descriptive names instead of Greek letters: `learning_rate` (not `eta` or `lr`), `regularisation` (not `lam`), `batch_size`.
+- Vectorise with NumPy. Avoid Python loops over examples, except where the loop is the algorithm (e.g. iterating over mini-batches).
 - No `print` in library code. Return values instead, e.g. a history of the objective for plotting.
 
 ## Object-oriented design
@@ -53,9 +53,9 @@ ml_and_ai_notes/
 
 ## Array conventions
 
-- `X` has shape `(n_samples, n_features)`.
-- `y`, `y_hat` and per-sample quantities have shape `(n_samples,)`.
-- `w` has shape `(n_features,)`, and `b` is a `float`.
+- `X` has shape `(n_examples, n_features)`, i.e. $n \times d$.
+- `y`, `y_hat` and per-example quantities have shape `(n_examples,)`.
+- `w` has shape `(n_features,)` and `b` is a `float`. When a model packs them into `theta`, the bias goes last: `theta` has shape `(n_features + 1,)`.
 - Validate shapes at public entry points and raise `ValueError` with a message that states the expected and actual shapes.
 - Never modify input arrays in place. Copy first if needed.
 
@@ -90,10 +90,10 @@ def mse(y: np.ndarray, y_hat: np.ndarray) -> float:
 
     Parameters
     ----------
-    y : ndarray of shape (n_samples,)
-        Observed targets.
-    y_hat : ndarray of shape (n_samples,)
-        Predicted targets.
+    y : ndarray of shape (n_examples,)
+        True targets.
+    y_hat : ndarray of shape (n_examples,)
+        Predictions.
 
     Returns
     -------
