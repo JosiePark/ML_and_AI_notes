@@ -37,8 +37,8 @@ so far.
 
 ## Using this site
 
-- **Start with [Notes](notes/index.md).** The notes are arranged as a guided path in
-  numbered parts, and each part lists what it builds on.
+- **Start with the [overview of the notes](notes/index.md).** The notes are arranged
+  as a guided path in numbered parts, and each part lists what it builds on.
 - **Each note is a Jupyter notebook** that mixes explanation, LaTeX derivations and
   code. The code behind each figure is hidden by default; click to show it.
 - **This is a work in progress.** Each section's page lists the notes written so far,
@@ -48,7 +48,23 @@ so far.
 :maxdepth: 2
 :caption: Notes
 
-notes/index
+Overview <notes/index>
+notes/foundations/index
+notes/optimisation/index
+notes/supervised_learning/index
+notes/model_evaluation/index
+notes/feature_engineering_and_selection/index
+notes/unsupervised_learning/index
+notes/neural_networks/index
+notes/bayesian_inference/index
+notes/stochastic_processes/index
+notes/mcmc/index
+notes/time_series/index
+notes/causal_inference/index
+notes/recommender_systems/index
+notes/generative_ai/index
+notes/llms/index
+notes/llm_applications/index
 ```
 
 ```{toctree}

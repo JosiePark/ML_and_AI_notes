@@ -6,42 +6,21 @@ earlier ones.
 
 | Part | Topic | Builds on |
 |---|---|---|
-| 0 | Foundations | – |
-| 1 | Optimisation | 0 |
-| 2 | Supervised learning | 0, 1 |
-| 3 | Model evaluation | 2 (first few notebooks) |
-| 4 | Feature engineering and selection | 2, 3 |
-| 5 | Unsupervised learning | 0, 2 |
-| 6 | Neural networks | 1, 2, 3 |
-| 7 | Bayesian inference | 0, 2 |
-| 8 | Stochastic processes | 0 |
-| 9 | MCMC | 7, 8 |
-| 10 | Time series | 2, 3, 6, 7, 8 |
-| 11 | Causal inference | 2, 3, 7 |
-| 12 | Recommender systems | 3, 5, 6, 7 |
-| 13 | Generative AI | 6, 7, 8, 9 |
-| 14 | LLMs | 6, 13 |
-| 15 | LLM applications | 14 |
+| 0 | [Foundations](foundations/index.md) | – |
+| 1 | [Optimisation](optimisation/index.md) | 0 |
+| 2 | [Supervised learning](supervised_learning/index.md) | 0, 1 |
+| 3 | [Model evaluation](model_evaluation/index.md) | 2 (first few notebooks) |
+| 4 | [Feature engineering and selection](feature_engineering_and_selection/index.md) | 2, 3 |
+| 5 | [Unsupervised learning](unsupervised_learning/index.md) | 0, 2 |
+| 6 | [Neural networks](neural_networks/index.md) | 1, 2, 3 |
+| 7 | [Bayesian inference](bayesian_inference/index.md) | 0, 2 |
+| 8 | [Stochastic processes](stochastic_processes/index.md) | 0 |
+| 9 | [MCMC](mcmc/index.md) | 7, 8 |
+| 10 | [Time series](time_series/index.md) | 2, 3, 6, 7, 8 |
+| 11 | [Causal inference](causal_inference/index.md) | 2, 3, 7 |
+| 12 | [Recommender systems](recommender_systems/index.md) | 3, 5, 6, 7 |
+| 13 | [Generative AI](generative_ai/index.md) | 6, 7, 8, 9 |
+| 14 | [LLMs](llms/index.md) | 6, 13 |
+| 15 | [LLM applications](llm_applications/index.md) | 14 |
 
 Each section's page lists the notebooks written so far, then the ones planned.
-
-```{toctree}
-:maxdepth: 2
-
-foundations/index
-optimisation/index
-supervised_learning/index
-model_evaluation/index
-feature_engineering_and_selection/index
-unsupervised_learning/index
-neural_networks/index
-bayesian_inference/index
-stochastic_processes/index
-mcmc/index
-time_series/index
-causal_inference/index
-recommender_systems/index
-generative_ai/index
-llms/index
-llm_applications/index
-```

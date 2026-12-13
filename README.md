@@ -68,7 +68,8 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
    and `tests/CLAUDE.md`.
 
 To add a new section, create `docs/notes/<section>/index.md` (copy an existing one), then add
-`<section>/index` to the toctree in `docs/notes/index.md` and a row to its table of parts.
+`notes/<section>/index` to the "Notes" toctree in `docs/index.md` (which puts it in the sidebar),
+and a linked row to the table of parts in `docs/notes/index.md`.
 
 Notebooks are executed during the Sphinx build (`nb_execution_mode = "cache"` in `docs/conf.py`),
 so outputs don't need to be committed. LaTeX works in Markdown cells with `$...$` and `$$...$$`.
