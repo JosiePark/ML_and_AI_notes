@@ -48,17 +48,19 @@ PINK_TINT = "#ffe7e4"
 def apply_style() -> None:
     """Set Matplotlib's defaults to the notes' figure style.
 
-    Sets the text, axis and grid colours to the inks above, and the colour
-    cycle to ``SERIES``, so that lines and markers plotted without a colour
-    use the series colours in order. Figures keep a white background, so
-    they read the same on the site's light and dark themes.
+    Sets text, axis labels and titles to ``INK``, the axes' edges, ticks and
+    tick labels to ``MUTED``, and grid lines to ``GRID``. Sets the colour cycle to
+    ``SERIES``, so that lines and markers plotted without a colour use the
+    series colours in order. Figures, saved figures and axes keep a white
+    background, so they read the same on the site's light and dark themes.
 
     It also sets the layout: a resolution of 110 dpi, 10.5 pt text, bold
-    11 pt titles, no top or right spines, thin grid lines, 2 pt lines and
-    legends without a frame.
+    11 pt titles, no top or right spines, a grid on every axes with 0.6 pt
+    lines, 2 pt plotted lines and legends without a frame.
 
     Call it once, in a notebook's first figure cell. It changes global
-    state (``matplotlib.rcParams``) for the rest of the session.
+    state (``matplotlib.rcParams``) for the rest of the session. Only the
+    settings above are changed, and calling it again has no further effect.
     """
     mpl.rcParams.update(
         {
