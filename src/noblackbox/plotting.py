@@ -1,10 +1,10 @@
 """Colour scheme and Matplotlib style shared by the notes, the site and figures.
 
-The scheme is based on Figma's "Sapphire ash morning" website colour scheme.
-Its colours are pale, which suits page backgrounds and accents. Lines and
-markers in figures need more colour than that to be told apart, including by
-readers with colour vision deficiencies, so the series colours are deeper
-versions of the same hues.
+The scheme leads with rose, on warm grey neutrals with a pink undertone. The
+site uses a deep rose for links and headings and a pale blush for backgrounds.
+Figures need colours that can be told apart, including by readers with colour
+vision deficiencies, so the series colours set rose beside three muted
+companions: cornflower blue, ochre and pine green.
 
 The Sphinx configuration (``docs/conf.py``) builds the site's theme from these
 constants, so the site and the figures always match.
@@ -14,35 +14,34 @@ from __future__ import annotations
 
 import matplotlib as mpl
 
-# -- The original scheme --------------------------------------------------------
-# Used for the site's accents. Too pale for lines and markers in figures.
-SCHEME_SAPPHIRE = "#35627a"
-SCHEME_PINK = "#e5aea9"
-SCHEME_TERRACOTTA = "#b46258"
-SCHEME_LAVENDER = "#a6a9d0"
-SCHEME_WHITE = "#f5f5f5"
-SCHEME_ASH = "#8e9a98"
+# -- Site accents -----------------------------------------------------------------
+# For the site's links, headings and backgrounds, not for figures.
+ROSE_DEEP = "#9d3d62"  # links and headings; 6.4:1 contrast on white
+ROSE_SOFT = "#eba3bb"  # links in dark mode; 9.2:1 contrast on the dark background
+BLUSH = "#fbf3f5"  # sidebar background
+CODE_BACKGROUND = "#f7f2f3"
 
 # -- Series colours for figures --------------------------------------------------
 # Use them in this order. Checked to stay distinct under common colour vision
-# deficiencies, on a white background and on the site's dark background.
-SAPPHIRE = "#0e729c"
-TERRACOTTA = "#b46258"
-LAVENDER = "#878ad1"
-SAGE = "#23a194"
-SERIES = (SAPPHIRE, TERRACOTTA, LAVENDER, SAGE)
+# deficiencies, on a white background and on the site's dark background. Rose
+# and pine are close for red-green colour blindness, so a figure that uses all
+# four must also label the series directly or vary line style.
+ROSE = "#d26088"
+CORNFLOWER = "#4493d0"
+OCHRE = "#a36e09"
+PINE = "#168f70"
+SERIES = (ROSE, CORNFLOWER, OCHRE, PINE)
 
 # -- Inks for text, axes and grid lines ------------------------------------------
-INK = "#1a2931"
-MUTED = "#566768"
-GRID = "#e1e5e8"
+INK = "#2b2226"
+MUTED = "#6b5e63"
+GRID = "#ece4e6"
 
 # -- Light tints, for backgrounds and shaded regions -----------------------------
-SAPPHIRE_TINT = "#e6f1f8"
-TERRACOTTA_TINT = "#ffece9"
-LAVENDER_TINT = "#eff1ff"
-SAGE_TINT = "#e5f8f5"
-PINK_TINT = "#ffe7e4"
+ROSE_TINT = "#fce8ef"
+CORNFLOWER_TINT = "#e8f2fb"
+OCHRE_TINT = "#fbf1df"
+PINE_TINT = "#e3f5ef"
 
 
 def apply_style() -> None:
