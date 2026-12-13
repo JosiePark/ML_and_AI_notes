@@ -17,7 +17,8 @@ really understand them. The site's home page says more.
 
 ```
 docs/                     Sphinx source
-├── conf.py
+├── conf.py               Sphinx settings; the theme colours come from noblackbox.plotting
+├── _static/custom.css    small style additions to the Furo theme
 ├── index.md              landing page
 ├── notation.md           symbols and terms used throughout the notes
 ├── CLAUDE.md             writing standards for the notes (not part of the site)
@@ -52,7 +53,9 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
 1. Create `docs/notes/<section>/<topic>.ipynb`, using the filename from the section's "Planned"
    list in `docs/notes/<section>/index.md`, e.g. `docs/notes/optimisation/convexity.ipynb`.
    The first Markdown cell must be a `# Title` heading. Tag code cells that only draw figures
-   with `hide-input`, so the site shows the figure with the code collapsed. Follow the
+   with `hide-input`, so the site shows the figure with the code collapsed. In the first
+   figure cell, call `apply_style()` from `noblackbox.plotting` and take colours from that
+   module, so figures match the site's colour scheme. Follow the
    writing standards in `docs/CLAUDE.md`: use the symbols and terms in `docs/notation.md`,
    define each one at its first use in the notebook, and add any new symbol to the notation
    page.

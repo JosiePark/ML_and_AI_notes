@@ -46,7 +46,7 @@ Test through the **public interface**. Do not call protected methods (`_step`, `
 ## Dependencies
 
 - Tests may use NumPy, pytest and the standard library. Ask before adding a reference library (e.g. scikit-learn) as a dev dependency.
-- Do not import Matplotlib in tests.
+- Do not import Matplotlib in tests, except in tests of plotting helpers (e.g. `tests/test_plotting.py`), which may read `matplotlib.rcParams`. Wrap each such test in `matplotlib.rc_context()` so style changes do not leak into other tests, and never draw or save figures.
 
 ## Code that is not implemented yet
 

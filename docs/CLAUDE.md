@@ -16,6 +16,18 @@ These standards apply to the notes (`docs/notes/`) and the other pages of the si
 - **Variable names mirror the maths:** `X`, `y`, `y_hat`, `w`, `b`, `z`, `theta`, `eta`, `lam` (since `lambda` is reserved), `n`, `d`. A reader should be able to match each line to an equation.
 - Figure-only code cells are tagged `hide-input`; see the README for the rest of the notebook workflow.
 
+## Figures
+
+The site and the figures share one colour scheme, defined in `src/noblackbox/plotting.py`. `docs/conf.py` builds the site theme from the same module.
+
+- **Use the scheme's colours wherever possible.** Call `apply_style()` in the notebook's first figure cell, and import colours by name from `noblackbox.plotting` (`SAPPHIRE`, `TERRACOTTA`, `LAVENDER`, `SAGE`, and `INK`, `MUTED`, `GRID` for text, reference lines and grids). Never write hex codes or Matplotlib's named colours (`"red"`, `"C0"`, `"tab:blue"`) in a notebook. The one exception is `"white"`, for marker edges and gaps between marks.
+- **Use the series colours in their order** (`SERIES`: sapphire, terracotta, lavender, sage). The order is checked to stay distinguishable under colour vision deficiencies. If a figure needs more than four series, split it into panels rather than adding colours.
+- **Keep a colour's meaning fixed within a notebook.** If sapphire is the training set in one figure, it is the training set in every figure.
+- **Use the `_TINT` colours only for fills and shaded regions**, never for lines, markers or text.
+- **Don't rely on colour alone.** Label lines directly or add a legend, and use line style or marker shape as well when two series must be compared.
+- The `SCHEME_*` colours are the original, paler scheme, used for the site's accents. They are too pale for lines and markers.
+- If a figure needs a colour the scheme lacks, add it to `plotting.py` (checked against the others for contrast and colour-blind separation) rather than defining it in a notebook.
+
 ## Style
 
 - UK spelling.
