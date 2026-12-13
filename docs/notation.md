@@ -72,6 +72,18 @@ Vectors are columns, so $\mathbf{w}^\top\mathbf{x} = \sum_j w_j x_j$.
 
 $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a standard deviation, as in $\mathcal{N}(\mu, \sigma^2)$, the notebook says so.
 
+## Model evaluation
+
+| Symbol | Meaning |
+|---|---|
+| $\mathcal{D}$ | The dataset |
+| $\mathcal{D}_{\text{train}}$, $\mathcal{D}_{\text{val}}$, $\mathcal{D}_{\text{test}}$ | Training, validation and test sets |
+| $n_{\text{train}}$, $n_{\text{val}}$, $n_{\text{test}}$ | Number of examples in each |
+| $\ell(y, \hat{y})$ | Loss as a function of the target and the prediction, so $\ell_i = \ell(y_i, \hat{y}_i)$ |
+| $E_{\text{gen}}$ | Generalisation error: the expected loss on a new example |
+| $\hat{E}_{\text{train}}$, $\hat{E}_{\text{val}}$, $\hat{E}_{\text{test}}$ | Average loss on the training, validation or test set: an estimate of $E_{\text{gen}}$ |
+| $g_i$ | Group of example $i$ (e.g. the patient it came from) |
+
 ## Indices
 
 | Index | Runs over |
@@ -96,3 +108,8 @@ Each concept has one name in these notes. Other sources use other names, which a
 | Loss | Error (for one example) |
 | Objective | Cost function, loss function (for the whole dataset), risk |
 | Learning rate | Step size |
+| Hyperparameter | Tuning parameter |
+| Validation set | Development set, dev set, holdout set |
+| Test set | Holdout set |
+| Generalisation error | Test error, out-of-sample error, expected risk |
+| Leakage | Data leakage |
