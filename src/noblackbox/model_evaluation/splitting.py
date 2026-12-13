@@ -12,8 +12,9 @@ class RandomSplit(Splitter):
 
     Shuffles the row indices :math:`0, \dots, n - 1` with ``self.rng``, then cuts the
     shuffled indices into consecutive blocks of :math:`n_{\text{train}}`,
-    :math:`n_{\text{val}}` and :math:`n_{\text{test}}` examples. Every example is equally
-    likely to land in any set.
+    :math:`n_{\text{val}}` and :math:`n_{\text{test}}` examples. Each example lands in
+    the test set with probability :math:`n_{\text{test}} / n`, and likewise for the
+    other sets. The indices in each set are in shuffled order, not sorted.
 
     A random split gives a fair estimate of the generalisation error only when the
     examples are i.i.d.: independent, and drawn from the same distribution as the data

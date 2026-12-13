@@ -12,8 +12,9 @@ import numpy as np
 class Split:
     r"""One split of a dataset, as row indices into the data.
 
-    The three sets are disjoint, and together they contain every row index
-    :math:`0, \dots, n - 1` exactly once. Use :meth:`apply` to get the data in each
+    In a split made by a :class:`Splitter`, the three sets are disjoint, and together
+    they contain every row index :math:`0, \dots, n - 1` exactly once. The dataclass
+    itself does not check this. Use :meth:`apply` to get the data in each
     set, or index the data directly, e.g. ``X[split.train]`` and ``y[split.train]``.
 
     Attributes
@@ -37,7 +38,8 @@ class Split:
         Row :math:`i` of ``X`` (and entry :math:`i` of ``y``) goes to the set whose
         indices contain :math:`i`, so each example keeps its features and target together.
         The data must be the dataset the split was made for, with
-        :math:`n = n_{\text{train}} + n_{\text{val}} + n_{\text{test}}` rows.
+        :math:`n = n_{\text{train}} + n_{\text{val}} + n_{\text{test}}` rows. Only the
+        number of rows is checked.
 
         Parameters
         ----------
