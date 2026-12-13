@@ -72,7 +72,15 @@ The notes separate **what is minimised** (a model's objective $J$) from **how it
 
 ## Docstrings
 
-Use **NumPy-style** docstrings (rendered by `sphinx.ext.napoleon` and `sphinx-autoapi`). Document a class's constructor arguments in the class docstring, not in `__init__`. Abstract methods document what subclasses must do. Every public class, method and function has:
+Use **NumPy-style** docstrings (rendered by `sphinx.ext.napoleon` and `sphinx-autoapi`). Document a class's constructor arguments in the class docstring, not in `__init__`.
+
+How much to write depends on what is being documented:
+
+- **Abstract classes: keep it short.** A one-line summary, a sentence or two on what kind of classes the family covers and which methods subclasses implement, and a `Parameters` section for the constructor arguments. No maths, and no detail that belongs to a particular subclass.
+- **Abstract methods: keep it minimal.** A one-line summary, a sentence on how subclasses should implement it (what it receives and what it must return), and brief `Parameters` and `Returns` sections. No maths, and no `Raises` unless every subclass must raise it.
+- **Everything else is documented in full:** concrete classes and their public methods, public methods that a parent class implements for all its subclasses (e.g. the template method `Optimiser.minimise`), dataclasses, and module-level functions. These are what users call, so they carry the maths and the complete specification.
+
+A full docstring has:
 
 - a one-line summary;
 - the maths it implements, in LaTeX, using the **same notation as the notes**;
@@ -103,6 +111,8 @@ def mse(y: np.ndarray, y_hat: np.ndarray) -> float:
 ```
 
 Use raw strings (`r"""..."""`) for docstrings that contain LaTeX.
+
+To write or update docstrings, use the `docstring-writer` agent (`.claude/agents/docstring-writer.md`). It changes docstrings only, never code. After a commit that changes Python files in `src/`, a hook (`.claude/hooks/docstring_check.py`) asks for it to be run on the changed files, and for any fixes to go in a separate follow-up commit.
 
 ## Tests
 
