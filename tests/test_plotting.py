@@ -19,21 +19,22 @@ from noblackbox import plotting
 HEX_COLOUR = re.compile(r"#[0-9a-f]{6}")
 
 COLOUR_NAMES = [
-    "ROSE_DEEP",
-    "ROSE_SOFT",
-    "BLUSH",
-    "CODE_BACKGROUND",
-    "ROSE",
-    "CORNFLOWER",
+    "PLASTER",
+    "PLASTER_DEEP",
+    "EUCALYPTUS",
+    "BEIGE",
+    "CARD",
+    "EUCALYPTUS_DEEP",
+    "TERRACOTTA",
+    "SLATE",
     "OCHRE",
-    "PINE",
     "INK",
     "MUTED",
     "GRID",
-    "ROSE_TINT",
-    "CORNFLOWER_TINT",
+    "EUCALYPTUS_TINT",
+    "TERRACOTTA_TINT",
+    "SLATE_TINT",
     "OCHRE_TINT",
-    "PINE_TINT",
 ]
 
 # The settings the apply_style docstring lists, with the values it documents.
@@ -87,12 +88,12 @@ def test_colour_constant_is_seven_character_lowercase_hex(name: str) -> None:
     assert HEX_COLOUR.fullmatch(colour), f"{name} = {colour!r} is not '#rrggbb' in lowercase"
 
 
-def test_series_is_rose_cornflower_ochre_pine_in_order() -> None:
+def test_series_is_eucalyptus_deep_terracotta_slate_ochre_in_order() -> None:
     assert plotting.SERIES == (
-        plotting.ROSE,
-        plotting.CORNFLOWER,
+        plotting.EUCALYPTUS_DEEP,
+        plotting.TERRACOTTA,
+        plotting.SLATE,
         plotting.OCHRE,
-        plotting.PINE,
     )
 
 
@@ -105,13 +106,32 @@ def test_series_colours_are_distinct() -> None:
     assert len(set(plotting.SERIES)) == len(plotting.SERIES)
 
 
-def test_rose_deep_has_documented_contrast_on_white() -> None:
-    """WCAG contrast (L1 + 0.05) / (L2 + 0.05) of ROSE_DEEP on white is 6.4:1."""
-    contrast = (1.0 + 0.05) / (_relative_luminance(plotting.ROSE_DEEP) + 0.05)
+def _contrast(foreground: str, background: str) -> float:
+    """WCAG contrast ratio (L1 + 0.05) / (L2 + 0.05), lighter colour on top."""
+    lighter, darker = sorted(
+        (_relative_luminance(foreground), _relative_luminance(background)), reverse=True
+    )
+    return (lighter + 0.05) / (darker + 0.05)
 
-    # The source comment rounds the ratio to one decimal place, so allow half a unit
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("PLASTER_DEEP", 5.0), ("EUCALYPTUS_DEEP", 6.6)],
+    ids=lambda v: v if isinstance(v, str) else None,
+)
+def test_site_text_colours_have_documented_contrast_on_beige(name: str, expected: float) -> None:
+    """Links and headings sit on the beige page, at the ratios the source comments give."""
+    contrast = _contrast(getattr(plotting, name), plotting.BEIGE)
+
+    # The source comments round the ratio to one decimal place, so allow half a unit
     # in that place.
-    np.testing.assert_allclose(contrast, 6.4, atol=0.05)
+    np.testing.assert_allclose(contrast, expected, atol=0.05)
+
+
+def test_site_text_colours_meet_wcag_aa_on_beige() -> None:
+    """Body text, captions, links and headings all reach 4.5:1 on the page."""
+    for name in ("INK", "MUTED", "PLASTER_DEEP", "EUCALYPTUS_DEEP"):
+        assert _contrast(getattr(plotting, name), plotting.BEIGE) >= 4.5, name
 
 
 # -- apply_style ----------------------------------------------------------------

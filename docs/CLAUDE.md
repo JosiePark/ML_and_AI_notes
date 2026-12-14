@@ -18,14 +18,15 @@ These standards apply to the notes (`docs/notes/`) and the other pages of the si
 
 ## Figures
 
-The site and the figures share one colour scheme, defined in `src/noblackbox/plotting.py`. `docs/conf.py` builds the site theme from the same module.
+The site and the figures share one colour scheme, "plaster and eucalyptus", defined in `src/noblackbox/plotting.py`. It is Josie's scheme across all her projects; keep the module in step with it. `docs/conf.py` builds the site theme from the same module.
 
-- **Use the scheme's colours wherever possible.** Call `apply_style()` in the notebook's first figure cell, and import colours by name from `noblackbox.plotting` (`ROSE`, `CORNFLOWER`, `OCHRE`, `PINE`, and `INK`, `MUTED`, `GRID` for text, reference lines and grids). Never write hex codes or Matplotlib's named colours (`"red"`, `"C0"`, `"tab:blue"`) in a notebook. The one exception is `"white"`, for marker edges and gaps between marks.
-- **Use the series colours in their order** (`SERIES`: rose, cornflower, ochre, pine). The order is checked to stay distinguishable under colour vision deficiencies. Rose and pine are close for red-green colour blindness, so a figure that uses all four must label the series directly or vary line style too. If a figure needs more than four series, split it into panels rather than adding colours.
-- **Keep a colour's meaning fixed within a notebook.** If rose is the training set in one figure, it is the training set in every figure.
+- **Use the scheme's colours wherever possible.** Call `apply_style()` in the notebook's first figure cell, and import colours by name from `noblackbox.plotting` (`EUCALYPTUS_DEEP`, `TERRACOTTA`, `SLATE`, `OCHRE`, and `INK`, `MUTED`, `GRID` for text, reference lines and grids). Never write hex codes or Matplotlib's named colours (`"red"`, `"C0"`, `"tab:blue"`) in a notebook. The one exception is `"white"`, for marker edges and gaps between marks.
+- **Use the series colours in their order** (`SERIES`: deep eucalyptus, terracotta, slate, ochre). The order is checked to stay distinguishable under colour vision deficiencies. Ochre is light (2.6:1 on white), so use it for lines at least 2 pt wide, fills or large markers, never thin lines or text. If a figure needs more than four series, split it into panels rather than adding colours.
+- **Keep a colour's meaning fixed within a notebook.** If eucalyptus is the training set in one figure, it is the training set in every figure.
 - **Use the `_TINT` colours only for fills and shaded regions**, never for lines, markers or text.
 - **Don't rely on colour alone.** Label lines directly or add a legend, and use line style or marker shape as well when two series must be compared.
-- `ROSE_DEEP`, `ROSE_SOFT`, `BLUSH` and `CODE_BACKGROUND` are the site's accents and backgrounds. Don't use them in figures.
+- `PLASTER`, `PLASTER_DEEP`, `EUCALYPTUS`, `BEIGE` and `CARD` are the site's accents and backgrounds. Don't use them in figures. Figures keep a white background.
+- The site has one colour scheme and no dark mode: `docs/_templates/page.html` pins Furo to its light theme.
 - If a figure needs a colour the scheme lacks, add it to `plotting.py` (checked against the others for contrast and colour-blind separation) rather than defining it in a notebook.
 
 ## Style

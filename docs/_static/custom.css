@@ -1,11 +1,22 @@
-/* Accents from the colour scheme in noblackbox.plotting.
+/* Accents from the "plaster and eucalyptus" colour scheme in noblackbox.plotting.
    The colours themselves are set in docs/conf.py (html_theme_options). */
 
-/* Headings in the scheme's deep rose. */
+/* Headings in the scheme's deep eucalyptus. */
 article h1,
 article h2,
 article h3 {
   color: var(--color-heading);
+}
+
+/* A short eucalyptus underline under the page title. */
+article h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: #7fa39d; /* EUCALYPTUS */
 }
 
 /* A thin rule under section headings. */
@@ -14,12 +25,18 @@ article h2 {
   border-bottom: 1px solid var(--color-background-border);
 }
 
-/* Figures keep a white background in dark mode, so give them a little room. */
-body[data-theme="dark"] .cell_output img {
+/* Links underlined, in deep plaster. */
+article a.reference {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Figures keep a white background: give them a little room on the beige page. */
+.cell_output img {
   border-radius: 4px;
 }
-@media (prefers-color-scheme: dark) {
-  body:not([data-theme="light"]) .cell_output img {
-    border-radius: 4px;
-  }
+
+/* One colour scheme, so no light/dark toggle (see _templates/page.html). */
+.theme-toggle-container {
+  display: none;
 }

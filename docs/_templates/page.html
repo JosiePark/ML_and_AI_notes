@@ -1,0 +1,11 @@
+{#- The site has one colour scheme ("plaster and eucalyptus", from noblackbox.plotting), so
+    pin Furo to its light theme. This runs straight after Furo's own theme
+    script, before the page is drawn. -#}
+{% extends "!page.html" %}
+{% block body %}
+<script>
+  document.body.dataset.theme = "light";
+  localStorage.setItem("theme", "light");
+</script>
+{{ super() }}
+{% endblock %}

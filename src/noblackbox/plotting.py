@@ -1,10 +1,11 @@
 """Colour scheme and Matplotlib style shared by the notes, the site and figures.
 
-The scheme leads with rose, on warm grey neutrals with a pink undertone. The
-site uses a deep rose for links and headings and a pale blush for backgrounds.
+The scheme is "plaster and eucalyptus": a dusty plaster pink paired with its
+complement, a cool eucalyptus green, on a warm beige background. The site uses
+deep eucalyptus for headings, deep plaster for links and beige for the page.
 Figures need colours that can be told apart, including by readers with colour
-vision deficiencies, so the series colours set rose beside three muted
-companions: cornflower blue, ochre and pine green.
+vision deficiencies, so the series colours set deep eucalyptus and terracotta
+(the plaster pink deepened) beside two supporting colours, slate blue and ochre.
 
 The Sphinx configuration (``docs/conf.py``) builds the site's theme from these
 constants, so the site and the figures always match.
@@ -15,33 +16,34 @@ from __future__ import annotations
 import matplotlib as mpl
 
 # -- Site accents -----------------------------------------------------------------
-# For the site's links, headings and backgrounds, not for figures.
-ROSE_DEEP = "#9d3d62"  # links and headings; 6.4:1 contrast on white
-ROSE_SOFT = "#eba3bb"  # links in dark mode; 9.2:1 contrast on the dark background
-BLUSH = "#fbf3f5"  # sidebar background
-CODE_BACKGROUND = "#f7f2f3"
+# For the site's links, highlights and backgrounds, not for figures.
+PLASTER = "#ddb3a6"  # plaster pink: brand fill
+PLASTER_DEEP = "#9a5444"  # links; 5.0:1 contrast on BEIGE
+EUCALYPTUS = "#7fa39d"  # highlights: rules and underlines, never text
+BEIGE = "#f7f1e8"  # page background
+CARD = "#fffcf7"  # sidebar, code and panel background on the beige page
 
 # -- Series colours for figures --------------------------------------------------
-# Use them in this order. Checked to stay distinct under common colour vision
-# deficiencies, on a white background and on the site's dark background. Rose
-# and pine are close for red-green colour blindness, so a figure that uses all
-# four must also label the series directly or vary line style.
-ROSE = "#d26088"
-CORNFLOWER = "#4493d0"
-OCHRE = "#a36e09"
-PINE = "#168f70"
-SERIES = (ROSE, CORNFLOWER, OCHRE, PINE)
+# Use them in this order. Checked with a colour vision deficiency simulation
+# (Machado et al. 2009, full severity): every pair stays at least Delta E 14.1
+# apart for deuteranopia, protanopia and tritanopia. Ochre is light (2.6:1 on
+# white), so use it for lines at least 2 pt wide, fills or large markers.
+EUCALYPTUS_DEEP = "#3b5b57"  # also the site's headings; 6.6:1 contrast on BEIGE
+TERRACOTTA = "#c46f5c"
+SLATE = "#5b6fa8"
+OCHRE = "#c99a3a"
+SERIES = (EUCALYPTUS_DEEP, TERRACOTTA, SLATE, OCHRE)
 
 # -- Inks for text, axes and grid lines ------------------------------------------
-INK = "#2b2226"
-MUTED = "#6b5e63"
-GRID = "#ece4e6"
+INK = "#2e2a28"
+MUTED = "#6e6661"
+GRID = "#e9e1d6"
 
 # -- Light tints, for backgrounds and shaded regions -----------------------------
-ROSE_TINT = "#fce8ef"
-CORNFLOWER_TINT = "#e8f2fb"
-OCHRE_TINT = "#fbf1df"
-PINE_TINT = "#e3f5ef"
+EUCALYPTUS_TINT = "#e4eeec"
+TERRACOTTA_TINT = "#f8e9e3"
+SLATE_TINT = "#e6eaf4"
+OCHRE_TINT = "#f8eedb"
 
 
 def apply_style() -> None:
@@ -51,7 +53,7 @@ def apply_style() -> None:
     tick labels to ``MUTED``, and grid lines to ``GRID``. Sets the colour cycle to
     ``SERIES``, so that lines and markers plotted without a colour use the
     series colours in order. Figures, saved figures and axes keep a white
-    background, so they read the same on the site's light and dark themes.
+    background, so they stand out as panels on the site's beige page.
 
     It also sets the layout: a resolution of 110 dpi, 10.5 pt text, bold
     11 pt titles, no top or right spines, a grid on every axes with 0.6 pt

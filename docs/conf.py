@@ -46,51 +46,40 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "No Black Boxes"
 html_static_path = ["_static"]
+templates_path = ["_templates"]
 html_css_files = ["custom.css"]
 
-# The colour scheme lives in noblackbox.plotting, so the site and the figures
-# match. "color-heading" is our own variable, used in _static/custom.css.
+# The colour scheme ("plaster and eucalyptus") lives in noblackbox.plotting, so the site
+# and the figures match. "color-heading" is our own variable, used in
+# _static/custom.css. The site has one scheme, so _templates/page.html pins Furo
+# to its light theme and custom.css hides the theme toggle.
 html_theme_options = {
     "light_css_variables": {
-        "color-brand-primary": _palette.ROSE_DEEP,
-        "color-brand-content": _palette.ROSE_DEEP,
-        "color-heading": _palette.ROSE_DEEP,
+        "color-brand-primary": _palette.EUCALYPTUS_DEEP,
+        "color-brand-content": _palette.PLASTER_DEEP,
+        "color-heading": _palette.EUCALYPTUS_DEEP,
         "color-foreground-primary": _palette.INK,
         "color-foreground-secondary": _palette.MUTED,
-        "color-sidebar-background": _palette.BLUSH,
-        "color-code-background": _palette.CODE_BACKGROUND,
-        "color-highlighted-background": _palette.ROSE_TINT,
-        "color-admonition-title--note": _palette.CORNFLOWER,
-        "color-admonition-title-background--note": _palette.CORNFLOWER_TINT,
-        "color-admonition-title--tip": _palette.PINE,
-        "color-admonition-title-background--tip": _palette.PINE_TINT,
-        "color-admonition-title--hint": _palette.PINE,
-        "color-admonition-title-background--hint": _palette.PINE_TINT,
-        "color-admonition-title--important": _palette.ROSE,
-        "color-admonition-title-background--important": _palette.ROSE_TINT,
-        "color-admonition-title--warning": _palette.OCHRE,
-        "color-admonition-title-background--warning": _palette.OCHRE_TINT,
-        "color-admonition-title--caution": _palette.OCHRE,
-        "color-admonition-title-background--caution": _palette.OCHRE_TINT,
-    },
-    "dark_css_variables": {
-        "color-brand-primary": _palette.ROSE_SOFT,
-        "color-brand-content": _palette.ROSE_SOFT,
-        "color-heading": _palette.ROSE_SOFT,
-        "color-sidebar-background": "#1b1618",
-        "color-code-background": "#1e191b",
-        "color-highlighted-background": "#4a2433",
-        "color-admonition-title--note": "#7fb6e3",
-        "color-admonition-title-background--note": "#1a2633",
-        "color-admonition-title--tip": "#4cbf9c",
-        "color-admonition-title-background--tip": "#142a24",
-        "color-admonition-title--hint": "#4cbf9c",
-        "color-admonition-title-background--hint": "#142a24",
-        "color-admonition-title--important": _palette.ROSE_SOFT,
-        "color-admonition-title-background--important": "#33202a",
-        "color-admonition-title--warning": "#d6a24a",
-        "color-admonition-title-background--warning": "#2e2414",
-        "color-admonition-title--caution": "#d6a24a",
-        "color-admonition-title-background--caution": "#2e2414",
+        "color-background-primary": _palette.BEIGE,
+        "color-background-secondary": _palette.CARD,
+        "color-background-border": _palette.GRID,
+        "color-sidebar-background": _palette.CARD,
+        "color-code-background": _palette.CARD,
+        "color-highlighted-background": _palette.TERRACOTTA_TINT,
+        "color-admonition-background": _palette.CARD,
+        "color-admonition-title": _palette.EUCALYPTUS,
+        "color-admonition-title-background": _palette.EUCALYPTUS_TINT,
+        "color-admonition-title--note": _palette.EUCALYPTUS_DEEP,
+        "color-admonition-title-background--note": _palette.EUCALYPTUS_TINT,
+        "color-admonition-title--tip": _palette.EUCALYPTUS,
+        "color-admonition-title-background--tip": _palette.EUCALYPTUS_TINT,
+        "color-admonition-title--hint": _palette.EUCALYPTUS,
+        "color-admonition-title-background--hint": _palette.EUCALYPTUS_TINT,
+        "color-admonition-title--important": _palette.TERRACOTTA,
+        "color-admonition-title-background--important": _palette.TERRACOTTA_TINT,
+        "color-admonition-title--warning": _palette.PLASTER_DEEP,
+        "color-admonition-title-background--warning": _palette.TERRACOTTA_TINT,
+        "color-admonition-title--caution": _palette.PLASTER_DEEP,
+        "color-admonition-title-background--caution": _palette.TERRACOTTA_TINT,
     },
 }
