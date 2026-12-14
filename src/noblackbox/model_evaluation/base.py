@@ -185,17 +185,18 @@ class Splitter(ABC):
             Design matrix :math:`\mathbf{X}`. Only its number of rows :math:`n` is used.
         y : ndarray of shape (n_examples,) or None, default None
             Targets :math:`\mathbf{y}`. Needed only by splitters that use the targets,
-            e.g. to keep the class proportions the same in every set.
+            e.g. to keep the class proportions the same in every set. Must not contain
+            NaN.
         times : ndarray of shape (n_examples,) or None, default None
             Time of each example, e.g. ints, floats or ``datetime64``. Used only by
             splitters that need the time order, e.g.
             :class:`~noblackbox.model_evaluation.splitting.TemporalSplit`; others
-            ignore it.
+            ignore it. Must not contain NaN or NaT.
         groups : ndarray of shape (n_examples,) or None, default None
             Group label :math:`g_i` of each example, e.g. the patient it came from. Used
             only by splitters that keep each group together in one set, e.g.
             :class:`~noblackbox.model_evaluation.splitting.GroupSplit`; others ignore
-            it.
+            it. Must not contain NaN.
 
         Returns
         -------
@@ -209,7 +210,9 @@ class Splitter(ABC):
             If ``X`` is not 2-D, if ``y`` is given but is not 1-D with one entry per row of
             ``X``, if ``times`` or ``groups`` is given but does not have shape
             ``(n_examples,)``, or if rounding leaves the training set, the test set, or (when
-            ``val_fraction > 0``) the validation set with no examples.
+            ``val_fraction > 0``) the validation set with no examples. Subclasses may
+            raise ``ValueError`` for further reasons, e.g. when they need ``y`` or
+            ``groups`` and it is None; see each subclass.
         """
         if X.ndim != 2:
             raise ValueError(f"X must be 2-D (n_examples, n_features), got shape {X.shape}")

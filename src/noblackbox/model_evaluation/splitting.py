@@ -98,7 +98,8 @@ class StratifiedSplit(Splitter):
     Stratifying removes one source of noise in the estimates when a class is rare, but
     like a random split it assumes the examples are i.i.d. The targets ``y`` are
     required: they decide which examples go where. ``times`` and ``groups`` are
-    ignored.
+    ignored. NaN labels in ``y`` are not supported and not checked: NaN never equals
+    any class label, so those examples end up in no set.
 
     Parameters
     ----------
@@ -264,11 +265,13 @@ class TemporalSplit(Splitter):
     time and may be correlated, e.g. when the target spans a period that overlaps the
     start of the next set, so a little information can still leak across.
 
-    If ``times`` is passed to :meth:`split`, the splitter checks that the rows are in
-    time order, i.e. that ``times`` never decreases (equal times are allowed). It does
-    not sort the rows: put them in time order before splitting. ``times`` may be any
-    array whose entries can be compared with ``<``, e.g. ints, floats or
-    ``datetime64``. Without ``times``, the order is taken on trust.
+    If ``times`` is passed to :meth:`split`, the splitter checks that each time is not
+    earlier than the one in the row before it (equal times are allowed). It does not
+    sort the rows: put them in time order before splitting. ``times`` may be any array
+    whose entries can be compared with ``<``, e.g. ints, floats or ``datetime64``.
+    Without ``times``, the order is taken on trust. NaN and NaT in ``times`` are not
+    supported and not checked: any comparison with them is False, so they can hide a
+    decrease (``[3, nan, 1, 2]`` passes the check).
 
     The targets ``y`` and ``groups`` are ignored, and ``rng`` is not used.
 
@@ -289,8 +292,8 @@ class TemporalSplit(Splitter):
         If ``test_fraction`` is not in :math:`(0, 1)`, if ``val_fraction`` is not in
         :math:`[0, 1)`, or if ``test_fraction + val_fraction >= 1``, which would leave no
         examples for training. Also raised by :meth:`split` if ``times`` is given and
-        decreases anywhere; the message names the first row whose time is earlier than
-        the row before it.
+        some row's time is earlier than the row before it; the message names the first
+        such row.
 
     See Also
     --------
@@ -359,7 +362,8 @@ class GroupSplit(Splitter):
     generalisation error is.
 
     The ``groups`` passed to :meth:`split` are required; the targets ``y`` and the
-    ``times`` are ignored.
+    ``times`` are ignored. NaN group labels are not supported and not checked: NaN
+    never matches any group, so those examples end up in no set.
 
     Parameters
     ----------
