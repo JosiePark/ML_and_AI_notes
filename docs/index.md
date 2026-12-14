@@ -49,22 +49,22 @@ so far.
 :caption: Notes
 
 Overview <notes/index>
-notes/foundations/index
-notes/optimisation/index
-notes/supervised_learning/index
-notes/model_evaluation/index
-notes/feature_engineering_and_selection/index
-notes/unsupervised_learning/index
-notes/neural_networks/index
-notes/bayesian_inference/index
-notes/stochastic_processes/index
-notes/mcmc/index
-notes/time_series/index
-notes/causal_inference/index
-notes/recommender_systems/index
-notes/generative_ai/index
-notes/llms/index
-notes/llm_applications/index
+0. Foundations <notes/foundations/index>
+1. Optimisation <notes/optimisation/index>
+2. Supervised learning <notes/supervised_learning/index>
+3. Model evaluation <notes/model_evaluation/index>
+4. Feature engineering and selection <notes/feature_engineering_and_selection/index>
+5. Unsupervised learning <notes/unsupervised_learning/index>
+6. Neural networks <notes/neural_networks/index>
+7. Bayesian inference <notes/bayesian_inference/index>
+8. Stochastic processes <notes/stochastic_processes/index>
+9. MCMC <notes/mcmc/index>
+10. Time series <notes/time_series/index>
+11. Causal inference <notes/causal_inference/index>
+12. Recommender systems <notes/recommender_systems/index>
+13. Generative AI <notes/generative_ai/index>
+14. LLMs <notes/llms/index>
+15. LLM applications <notes/llm_applications/index>
 ```
 
 ```{toctree}

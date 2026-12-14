@@ -7,8 +7,8 @@ How models find good parameters: minimising an objective function.
 ```{toctree}
 :maxdepth: 1
 
-gradient_descent
-newtons_method
+1.1 Gradient descent <gradient_descent>
+1.2 Newton's method <newtons_method>
 ```
 
 ## Planned

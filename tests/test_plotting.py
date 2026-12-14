@@ -35,7 +35,20 @@ COLOUR_NAMES = [
     "TERRACOTTA_TINT",
     "SLATE_TINT",
     "OCHRE_TINT",
+    "DARK_BACKGROUND",
+    "DARK_CARD",
+    "DARK_BORDER",
+    "DARK_CODE_BACKGROUND",
+    "DARK_TEXT",
+    "DARK_MUTED",
+    "DARK_HEADING",
+    "DARK_LINK",
+    "DARK_DATE_BACKGROUND",
+    "DARK_TAG_BACKGROUND",
 ]
+
+# The dark-mode colours used for text on DARK_BACKGROUND.
+DARK_TEXT_NAMES = ["DARK_TEXT", "DARK_MUTED", "DARK_HEADING", "DARK_LINK"]
 
 # The settings the apply_style docstring lists, with the values it documents.
 STYLE_KEYS = {
@@ -132,6 +145,27 @@ def test_site_text_colours_meet_wcag_aa_on_beige() -> None:
     """Body text, captions, links and headings all reach 4.5:1 on the page."""
     for name in ("INK", "MUTED", "PLASTER_DEEP", "EUCALYPTUS_DEEP"):
         assert _contrast(getattr(plotting, name), plotting.BEIGE) >= 4.5, name
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("DARK_TEXT", 13.0), ("DARK_MUTED", 7.0), ("DARK_HEADING", 9.0), ("DARK_LINK", 9.0)],
+    ids=lambda v: v if isinstance(v, str) else None,
+)
+def test_dark_text_colours_have_documented_contrast_on_dark_background(
+    name: str, expected: float
+) -> None:
+    """Dark-mode text sits on DARK_BACKGROUND at the ratios the source comments give."""
+    contrast = _contrast(getattr(plotting, name), plotting.DARK_BACKGROUND)
+
+    # The source comments round the ratio to a whole number, so allow half a unit.
+    np.testing.assert_allclose(contrast, expected, atol=0.5)
+
+
+@pytest.mark.parametrize("name", DARK_TEXT_NAMES, ids=DARK_TEXT_NAMES)
+def test_dark_text_colours_reach_documented_minimum_contrast(name: str) -> None:
+    """The dark-mode comment says every text colour reaches at least 5.6:1."""
+    assert _contrast(getattr(plotting, name), plotting.DARK_BACKGROUND) >= 5.6
 
 
 # -- apply_style ----------------------------------------------------------------

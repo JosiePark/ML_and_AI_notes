@@ -15,7 +15,7 @@ sampler diagnostics in [MCMC](../mcmc/index.md), backtesting in
 ```{toctree}
 :maxdepth: 1
 
-data_splitting_and_leakage
+3.1 Data splitting and leakage <data_splitting_and_leakage>
 ```
 
 ## Planned

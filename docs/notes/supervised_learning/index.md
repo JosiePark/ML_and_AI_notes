@@ -8,8 +8,8 @@ Learning a mapping from features to targets using labelled examples.
 ```{toctree}
 :maxdepth: 1
 
-linear_regression
-logistic_regression
+2.1 Linear regression <linear_regression>
+2.2 Logistic regression <logistic_regression>
 ```
 
 ## Planned

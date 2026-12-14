@@ -1,5 +1,6 @@
 /* Accents from the "plaster and eucalyptus" colour scheme in noblackbox.plotting.
-   The colours themselves are set in docs/conf.py (html_theme_options). */
+   The colours themselves, light and dark, are set in docs/conf.py
+   (html_theme_options), so every rule here works in both modes. */
 
 /* Headings in the scheme's deep eucalyptus. */
 article h1,
@@ -16,7 +17,7 @@ article h1::after {
   height: 3px;
   margin-top: 0.4rem;
   border-radius: 2px;
-  background: #7fa39d; /* EUCALYPTUS */
+  background: var(--color-accent);
 }
 
 /* A thin rule under section headings. */
@@ -31,12 +32,11 @@ article a.reference {
   text-underline-offset: 2px;
 }
 
-/* Figures keep a white background: give them a little room on the beige page. */
+/* Figures keep a white background in both modes. In dark mode a card-coloured
+   frame keeps the white panel from glaring against the charcoal page; in light
+   mode the frame is the page colour, so it doesn't show. */
 .cell_output img {
-  border-radius: 4px;
-}
-
-/* One colour scheme, so no light/dark toggle (see _templates/page.html). */
-.theme-toggle-container {
-  display: none;
+  padding: 0.4rem;
+  border-radius: 6px;
+  background: var(--color-figure-frame);
 }

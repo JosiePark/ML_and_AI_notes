@@ -46,18 +46,20 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "No Black Boxes"
 html_static_path = ["_static"]
-templates_path = ["_templates"]
 html_css_files = ["custom.css"]
 
 # The colour scheme ("plaster and eucalyptus") lives in noblackbox.plotting, so the site
-# and the figures match. "color-heading" is our own variable, used in
-# _static/custom.css. The site has one scheme, so _templates/page.html pins Furo
-# to its light theme and custom.css hides the theme toggle.
+# and the figures match. It has a light and a dark mode: Furo follows the device
+# setting, and its toggle cycles through auto, light and dark and remembers the
+# choice. "color-heading", "color-accent" and "color-figure-frame" are our own
+# variables, used in _static/custom.css. Figures stay white in both modes.
 html_theme_options = {
     "light_css_variables": {
         "color-brand-primary": _palette.EUCALYPTUS_DEEP,
         "color-brand-content": _palette.PLASTER_DEEP,
         "color-heading": _palette.EUCALYPTUS_DEEP,
+        "color-accent": _palette.EUCALYPTUS,
+        "color-figure-frame": _palette.BEIGE,
         "color-foreground-primary": _palette.INK,
         "color-foreground-secondary": _palette.MUTED,
         "color-background-primary": _palette.BEIGE,
@@ -81,5 +83,35 @@ html_theme_options = {
         "color-admonition-title-background--warning": _palette.TERRACOTTA_TINT,
         "color-admonition-title--caution": _palette.PLASTER_DEEP,
         "color-admonition-title-background--caution": _palette.TERRACOTTA_TINT,
+    },
+    "dark_css_variables": {
+        "color-brand-primary": _palette.DARK_HEADING,
+        "color-brand-content": _palette.DARK_LINK,
+        "color-heading": _palette.DARK_HEADING,
+        "color-accent": _palette.EUCALYPTUS,
+        "color-figure-frame": _palette.DARK_CARD,
+        "color-foreground-primary": _palette.DARK_TEXT,
+        "color-foreground-secondary": _palette.DARK_MUTED,
+        "color-background-primary": _palette.DARK_BACKGROUND,
+        "color-background-secondary": _palette.DARK_CARD,
+        "color-background-border": _palette.DARK_BORDER,
+        "color-sidebar-background": _palette.DARK_CARD,
+        "color-code-background": _palette.DARK_CODE_BACKGROUND,
+        "color-highlighted-background": _palette.DARK_TAG_BACKGROUND,
+        "color-admonition-background": _palette.DARK_CARD,
+        "color-admonition-title": _palette.EUCALYPTUS,
+        "color-admonition-title-background": _palette.DARK_DATE_BACKGROUND,
+        "color-admonition-title--note": _palette.DARK_HEADING,
+        "color-admonition-title-background--note": _palette.DARK_DATE_BACKGROUND,
+        "color-admonition-title--tip": _palette.EUCALYPTUS,
+        "color-admonition-title-background--tip": _palette.DARK_DATE_BACKGROUND,
+        "color-admonition-title--hint": _palette.EUCALYPTUS,
+        "color-admonition-title-background--hint": _palette.DARK_DATE_BACKGROUND,
+        "color-admonition-title--important": _palette.DARK_LINK,
+        "color-admonition-title-background--important": _palette.DARK_TAG_BACKGROUND,
+        "color-admonition-title--warning": _palette.DARK_LINK,
+        "color-admonition-title-background--warning": _palette.DARK_TAG_BACKGROUND,
+        "color-admonition-title--caution": _palette.DARK_LINK,
+        "color-admonition-title-background--caution": _palette.DARK_TAG_BACKGROUND,
     },
 }

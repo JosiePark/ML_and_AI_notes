@@ -59,17 +59,20 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
    writing standards in `docs/CLAUDE.md`: use the symbols and terms in `docs/notation.md`,
    define each one at its first use in the notebook, and add any new symbol to the notation
    page.
-2. In `docs/notes/<section>/index.md`, add the notebook's name (without `.ipynb`) to the
-   toctree, in reading order, and remove it from the "Planned" list. The toctrees are explicit,
-   not globs, so the reading order is set by hand. A toctree entry for a notebook that
+2. In `docs/notes/<section>/index.md`, add the notebook to the toctree, in reading order, with
+   a numbered title: `<part>.<position> <Title> <notebook>`, e.g.
+   `1.2 Newton's method <newtons_method>`. Remove it from the "Planned" list, and renumber any
+   later entries if it goes in between. The toctrees are explicit, not globs, so the reading
+   order and numbers are set by hand. A toctree entry for a notebook that
    doesn't exist yet fails the build, which is why planned notes are listed as plain text.
 3. Put any from-scratch implementation in `src/noblackbox/`, with tests in `tests/`
    mirroring the package layout. The standards are in `src/CLAUDE.md`
    and `tests/CLAUDE.md`.
 
 To add a new section, create `docs/notes/<section>/index.md` (copy an existing one), then add
-`notes/<section>/index` to the "Notes" toctree in `docs/index.md` (which puts it in the sidebar),
-and a linked row to the table of parts in `docs/notes/index.md`.
+`<part>. <Title> <notes/<section>/index>` to the "Notes" toctree in `docs/index.md` (which puts
+it in the sidebar), and a linked row with the same part number to the table of parts in
+`docs/notes/index.md`.
 
 Notebooks are executed during the Sphinx build (`nb_execution_mode = "cache"` in `docs/conf.py`),
 so outputs don't need to be committed. LaTeX works in Markdown cells with `$...$` and `$$...$$`.

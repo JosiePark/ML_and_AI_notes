@@ -26,7 +26,7 @@ The site and the figures share one colour scheme, "plaster and eucalyptus", defi
 - **Use the `_TINT` colours only for fills and shaded regions**, never for lines, markers or text.
 - **Don't rely on colour alone.** Label lines directly or add a legend, and use line style or marker shape as well when two series must be compared.
 - `PLASTER`, `PLASTER_DEEP`, `EUCALYPTUS`, `BEIGE` and `CARD` are the site's accents and backgrounds. Don't use them in figures. Figures keep a white background.
-- The site has one colour scheme and no dark mode: `docs/_templates/page.html` pins Furo to its light theme.
+- The site has a light and a dark mode, both built in `docs/conf.py` from the `DARK_*` constants in `plotting.py`. Figures don't change between them: draw every figure for the white background and never use the `DARK_*` colours in a notebook.
 - If a figure needs a colour the scheme lacks, add it to `plotting.py` (checked against the others for contrast and colour-blind separation) rather than defining it in a notebook.
 
 ## Style

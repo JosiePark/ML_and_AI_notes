@@ -7,8 +7,9 @@ Figures need colours that can be told apart, including by readers with colour
 vision deficiencies, so the series colours set deep eucalyptus and terracotta
 (the plaster pink deepened) beside two supporting colours, slate blue and ochre.
 
-The Sphinx configuration (``docs/conf.py``) builds the site's theme from these
-constants, so the site and the figures always match.
+The Sphinx configuration (``docs/conf.py``) builds the site's light and dark
+themes from these constants, so the site and the figures always match. Figures
+look the same in both: white, with the same series colours.
 """
 
 from __future__ import annotations
@@ -44,6 +45,21 @@ EUCALYPTUS_TINT = "#e4eeec"
 TERRACOTTA_TINT = "#f8e9e3"
 SLATE_TINT = "#e6eaf4"
 OCHRE_TINT = "#f8eedb"
+
+# -- Dark mode, for the site only ------------------------------------------------
+# The same plaster and eucalyptus on a warm charcoal. Every text colour reaches at
+# least 5.6:1 on DARK_BACKGROUND. Figures don't change: they keep their white
+# background and series colours, framed by a DARK_CARD panel.
+DARK_BACKGROUND = "#221e1d"  # page background
+DARK_CARD = "#2c2725"  # sidebar, panels and figure frames
+DARK_BORDER = "#3e3734"  # hairlines and borders
+DARK_CODE_BACKGROUND = "#2a2524"  # code blocks
+DARK_TEXT = "#ece4dc"  # body text; 13:1 on DARK_BACKGROUND
+DARK_MUTED = "#b3a8a0"  # captions and secondary text; 7:1
+DARK_HEADING = "#a3c7c0"  # headings, light eucalyptus; 9:1
+DARK_LINK = "#e8b9aa"  # links, light plaster; 9:1
+DARK_DATE_BACKGROUND = "#2f4441"  # green labels and note admonitions
+DARK_TAG_BACKGROUND = "#4a3530"  # plaster labels, highlights and warning admonitions
 
 
 def apply_style() -> None:
