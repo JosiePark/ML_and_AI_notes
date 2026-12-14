@@ -46,7 +46,15 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "No Black Boxes"
 html_static_path = ["_static"]
-html_css_files = ["custom.css"]
+# Fonts from Josie's website: Inter for body text, Source Serif 4 for headings.
+# Furo's "font-stack" and "font-stack--headings" variables (below) apply them.
+_FONTS = (
+    "https://fonts.googleapis.com/css2"
+    "?family=Inter:ital,wght@0,400..700;1,400..700"
+    "&family=Source+Serif+4:opsz,wght@8..60,600..700"
+    "&display=swap"
+)
+html_css_files = [_FONTS, "custom.css"]
 
 # The colour scheme ("plaster and eucalyptus") lives in noblackbox.plotting, so the site
 # and the figures match. It has a light and a dark mode: Furo follows the device
@@ -55,6 +63,9 @@ html_css_files = ["custom.css"]
 # variables, used in _static/custom.css. Figures stay white in both modes.
 html_theme_options = {
     "light_css_variables": {
+        # Fonts are shared by both modes: Furo's dark variables only override colours.
+        "font-stack": '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif',
+        "font-stack--headings": '"Source Serif 4", Georgia, "Times New Roman", serif',
         "color-brand-primary": _palette.EUCALYPTUS_DEEP,
         "color-brand-content": _palette.PLASTER_DEEP,
         "color-heading": _palette.EUCALYPTUS_DEEP,
