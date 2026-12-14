@@ -1,15 +1,18 @@
 """Colour scheme and Matplotlib style shared by the notes, the site and figures.
 
 The scheme is "plaster and eucalyptus": a dusty plaster pink paired with its
-complement, a cool eucalyptus green, on a warm beige background. The site uses
-deep eucalyptus for headings, deep plaster for links and beige for the page.
+complement, a cool eucalyptus green, on a warm beige background. In light mode
+the site uses deep eucalyptus for headings, deep plaster for links and beige for
+the page. Dark mode uses lighter eucalyptus and plaster on a warm charcoal page
+(the ``DARK_*`` constants), and these are for the site only.
 Figures need colours that can be told apart, including by readers with colour
 vision deficiencies, so the series colours set deep eucalyptus and terracotta
 (the plaster pink deepened) beside two supporting colours, slate blue and ochre.
 
 The Sphinx configuration (``docs/conf.py``) builds the site's light and dark
 themes from these constants, so the site and the figures always match. Figures
-look the same in both: white, with the same series colours.
+look the same in both: white, with the same series colours. In dark mode the
+site frames them with a ``DARK_CARD`` panel.
 """
 
 from __future__ import annotations
@@ -58,8 +61,8 @@ DARK_TEXT = "#ece4dc"  # body text; 13:1 on DARK_BACKGROUND
 DARK_MUTED = "#b3a8a0"  # captions and secondary text; 7:1
 DARK_HEADING = "#a3c7c0"  # headings, light eucalyptus; 9:1
 DARK_LINK = "#e8b9aa"  # links, light plaster; 9:1
-DARK_DATE_BACKGROUND = "#2f4441"  # green labels and note admonitions
-DARK_TAG_BACKGROUND = "#4a3530"  # plaster labels, highlights and warning admonitions
+DARK_DATE_BACKGROUND = "#2f4441"  # note, tip and hint admonitions
+DARK_TAG_BACKGROUND = "#4a3530"  # highlights; important, warning and caution admonitions
 
 
 def apply_style() -> None:
@@ -69,7 +72,8 @@ def apply_style() -> None:
     tick labels to ``MUTED``, and grid lines to ``GRID``. Sets the colour cycle to
     ``SERIES``, so that lines and markers plotted without a colour use the
     series colours in order. Figures, saved figures and axes keep a white
-    background, so they stand out as panels on the site's beige page.
+    background, so they stand out as panels on the site's beige page. The
+    style has no dark variant: figures stay white in the site's dark mode too.
 
     It also sets the layout: a resolution of 110 dpi, 10.5 pt text, bold
     11 pt titles, no top or right spines, a grid on every axes with 0.6 pt
