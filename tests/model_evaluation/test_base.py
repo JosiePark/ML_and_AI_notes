@@ -16,9 +16,18 @@ class _RecordingSplitter(Splitter):
     """
 
     def _split(
-        self, n_examples: int, n_train: int, n_val: int, n_test: int, y: np.ndarray | None
+        self,
+        n_examples: int,
+        n_train: int,
+        n_val: int,
+        n_test: int,
+        y: np.ndarray | None,
+        times: np.ndarray | None,
+        groups: np.ndarray | None,
     ) -> list[Split]:
         self.calls = (n_examples, n_train, n_val, n_test, y)
+        self.times = times
+        self.groups = groups
         indices = np.arange(n_examples)
         return [
             Split(
@@ -373,6 +382,119 @@ class TestSplitter:
         splitter.split(_make_X(10), y)
 
         np.testing.assert_array_equal(splitter.calls[4], y)
+
+    def test_times_defaults_to_none_and_is_passed_on(self) -> None:
+        """``_split`` receives None when ``times`` is omitted (hook used by subclasses)."""
+        splitter = _RecordingSplitter(test_fraction=0.2)
+
+        splitter.split(_make_X(10))
+
+        assert splitter.times is None
+
+    @pytest.mark.parametrize(
+        "times",
+        [
+            np.array([3, 1, 4, 1, 5, 9, 2, 6, 5, 3]),
+            np.linspace(0.0, 4.5, 10),
+            np.arange("2024-01-01", "2024-01-11", dtype="datetime64[D]"),
+        ],
+        ids=["int-unsorted", "float", "datetime64"],
+    )
+    def test_times_is_passed_to_split_hook_unchanged(self, times: np.ndarray) -> None:
+        """``_split`` receives the times given to ``split``, values and dtype intact (hook).
+
+        The base class does not check the order, so unsorted times are passed on too.
+        """
+        splitter = _RecordingSplitter(test_fraction=0.2)
+        times_original = times.copy()
+
+        splitter.split(_make_X(10), times=times)
+
+        assert splitter.times.dtype == times_original.dtype
+        np.testing.assert_array_equal(splitter.times, times_original)
+
+    def test_split_does_not_modify_times(self) -> None:
+        splitter = _RecordingSplitter(test_fraction=0.2)
+        times = np.array([3, 1, 4, 1, 5, 9, 2, 6, 5, 3])
+        times_original = times.copy()
+
+        splitter.split(_make_X(10), times=times)
+
+        np.testing.assert_array_equal(times, times_original)
+
+    @pytest.mark.parametrize(
+        ("times_shape", "shape_text"),
+        [((9,), r"\(9,\)"), ((11,), r"\(11,\)"), ((10, 1), r"\(10, 1\)"), ((2, 5), r"\(2, 5\)")],
+        ids=["too-short", "too-long", "column-vector", "2-D-same-size"],
+    )
+    def test_times_with_wrong_shape_raises(
+        self, times_shape: tuple[int, ...], shape_text: str
+    ) -> None:
+        splitter = _RecordingSplitter(test_fraction=0.2)
+
+        with pytest.raises(
+            ValueError,
+            match=(
+                r"times must be 1-D with one entry per example in X: expected shape \(10,\), "
+                f"got {shape_text}"
+            ),
+        ):
+            splitter.split(_make_X(10), times=np.zeros(times_shape))
+
+    def test_groups_defaults_to_none_and_is_passed_on(self) -> None:
+        """``_split`` receives None when ``groups`` is omitted (hook used by subclasses)."""
+        splitter = _RecordingSplitter(test_fraction=0.2)
+
+        splitter.split(_make_X(10))
+
+        assert splitter.groups is None
+
+    @pytest.mark.parametrize(
+        "groups",
+        [
+            np.array([3, 1, 3, 2, 1, 1, 2, 3, 3, 2]),
+            np.array(["a", "b", "a", "c", "b", "a", "c", "c", "b", "a"]),
+            np.array([0.5, 0.5, 1.5, 1.5, 2.5, 2.5, 0.5, 1.5, 2.5, 0.5]),
+        ],
+        ids=["int", "str", "float"],
+    )
+    def test_groups_is_passed_to_split_hook_unchanged(self, groups: np.ndarray) -> None:
+        """``_split`` receives the groups given to ``split``, values and dtype intact (hook)."""
+        splitter = _RecordingSplitter(test_fraction=0.2)
+        groups_original = groups.copy()
+
+        splitter.split(_make_X(10), groups=groups)
+
+        assert splitter.groups.dtype == groups_original.dtype
+        np.testing.assert_array_equal(splitter.groups, groups_original)
+
+    def test_split_does_not_modify_groups(self) -> None:
+        splitter = _RecordingSplitter(test_fraction=0.2)
+        groups = np.array([3, 1, 3, 2, 1, 1, 2, 3, 3, 2])
+        groups_original = groups.copy()
+
+        splitter.split(_make_X(10), groups=groups)
+
+        np.testing.assert_array_equal(groups, groups_original)
+
+    @pytest.mark.parametrize(
+        ("groups_shape", "shape_text"),
+        [((9,), r"\(9,\)"), ((11,), r"\(11,\)"), ((10, 1), r"\(10, 1\)"), ((2, 5), r"\(2, 5\)")],
+        ids=["too-short", "too-long", "column-vector", "2-D-same-size"],
+    )
+    def test_groups_with_wrong_shape_raises(
+        self, groups_shape: tuple[int, ...], shape_text: str
+    ) -> None:
+        splitter = _RecordingSplitter(test_fraction=0.2)
+
+        with pytest.raises(
+            ValueError,
+            match=(
+                r"groups must be 1-D with one entry per example in X: expected shape \(10,\), "
+                f"got {shape_text}"
+            ),
+        ):
+            splitter.split(_make_X(10), groups=np.zeros(groups_shape))
 
     # --- split(): rounding of small datasets ---------------------------------------
 

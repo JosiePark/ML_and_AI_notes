@@ -157,7 +157,13 @@ class Splitter(ABC):
         self.val_fraction = val_fraction
         self.rng = rng if rng is not None else np.random.default_rng()
 
-    def split(self, X: np.ndarray, y: np.ndarray | None = None) -> list[Split]:
+    def split(
+        self,
+        X: np.ndarray,
+        y: np.ndarray | None = None,
+        times: np.ndarray | None = None,
+        groups: np.ndarray | None = None,
+    ) -> list[Split]:
         r"""Split a dataset into training, validation and test sets.
 
         Checks the inputs and works out the size of each set from the :math:`n` rows of
@@ -180,6 +186,16 @@ class Splitter(ABC):
         y : ndarray of shape (n_examples,) or None, default None
             Targets :math:`\mathbf{y}`. Needed only by splitters that use the targets,
             e.g. to keep the class proportions the same in every set.
+        times : ndarray of shape (n_examples,) or None, default None
+            Time of each example, e.g. ints, floats or ``datetime64``. Used only by
+            splitters that need the time order, e.g.
+            :class:`~noblackbox.model_evaluation.splitting.TemporalSplit`; others
+            ignore it.
+        groups : ndarray of shape (n_examples,) or None, default None
+            Group label :math:`g_i` of each example, e.g. the patient it came from. Used
+            only by splitters that keep each group together in one set, e.g.
+            :class:`~noblackbox.model_evaluation.splitting.GroupSplit`; others ignore
+            it.
 
         Returns
         -------
@@ -191,7 +207,8 @@ class Splitter(ABC):
         ------
         ValueError
             If ``X`` is not 2-D, if ``y`` is given but is not 1-D with one entry per row of
-            ``X``, or if rounding leaves the training set, the test set, or (when
+            ``X``, if ``times`` or ``groups`` is given but does not have shape
+            ``(n_examples,)``, or if rounding leaves the training set, the test set, or (when
             ``val_fraction > 0``) the validation set with no examples.
         """
         if X.ndim != 2:
@@ -205,6 +222,16 @@ class Splitter(ABC):
             raise ValueError(
                 f"y must have one entry per example in X: expected shape ({n_examples},), "
                 f"got {y.shape}"
+            )
+        if times is not None and times.shape != (n_examples,):
+            raise ValueError(
+                f"times must be 1-D with one entry per example in X: expected shape "
+                f"({n_examples},), got {times.shape}"
+            )
+        if groups is not None and groups.shape != (n_examples,):
+            raise ValueError(
+                f"groups must be 1-D with one entry per example in X: expected shape "
+                f"({n_examples},), got {groups.shape}"
             )
 
         # Each set must get at least one example once its fraction is rounded
@@ -227,16 +254,24 @@ class Splitter(ABC):
                 f"and {n_val} validation examples; need at least 1"
             )
 
-        return self._split(n_examples, n_train, n_val, n_test, y)
+        return self._split(n_examples, n_train, n_val, n_test, y, times, groups)
 
     @abstractmethod
     def _split(
-        self, n_examples: int, n_train: int, n_val: int, n_test: int, y: np.ndarray | None
+        self,
+        n_examples: int,
+        n_train: int,
+        n_val: int,
+        n_test: int,
+        y: np.ndarray | None,
+        times: np.ndarray | None,
+        groups: np.ndarray | None,
     ) -> list[Split]:
         """Choose which examples go into each set.
 
         Called by :meth:`split` with checked inputs and the set sizes. Return splits whose
-        sets have these sizes and between them hold every row index exactly once.
+        sets between them hold every row index exactly once. The sets should have these
+        sizes, except where a subclass documents otherwise.
 
         Parameters
         ----------
@@ -246,6 +281,10 @@ class Splitter(ABC):
             Number of examples in each set.
         y : ndarray of shape (n_examples,) or None
             Targets, if given to :meth:`split`.
+        times : ndarray of shape (n_examples,) or None
+            Time of each example, if given to :meth:`split`.
+        groups : ndarray of shape (n_examples,) or None
+            Group label of each example, if given to :meth:`split`.
 
         Returns
         -------
