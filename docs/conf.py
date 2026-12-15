@@ -2,6 +2,8 @@
 
 from importlib.metadata import version as _version
 
+from sphinx.addnodes import pending_xref as _pending_xref
+
 from noblackbox import plotting as _palette
 
 project = "No Black Boxes"
@@ -126,3 +128,21 @@ html_theme_options = {
         "color-admonition-title-background--caution": _palette.DARK_TAG_BACKGROUND,
     },
 }
+
+
+# -- Build steps --------------------------------------------------------------
+def _unlink_shape_names(app, doctree):
+    """Keep the names in array shapes, e.g. (n_examples, n_features), as plain text.
+
+    Sphinx tries to link every word in a docstring's types. Every objective has
+    attributes called n_examples and n_parameters, so those links are ambiguous and
+    Sphinx warns about them.
+    """
+    for node in list(doctree.findall(_pending_xref)):
+        is_python = node.get("refdomain") == "py"
+        if is_python and node.get("reftarget") in {"n_examples", "n_parameters"}:
+            node.replace_self(node.children)
+
+
+def setup(app):
+    app.connect("doctree-read", _unlink_shape_names)
