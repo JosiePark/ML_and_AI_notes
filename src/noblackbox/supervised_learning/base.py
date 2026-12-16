@@ -106,6 +106,15 @@ class SupervisedModel(ABC):
             If the model has not been fitted, or if ``X`` is not 2-D with ``n_features_``
             columns.
         """
+        self._check_predict_input(X)
+        return self._predict(X)
+
+    def _check_predict_input(self, X: np.ndarray) -> None:
+        """Raise ``ValueError`` if the model is not fitted or ``X`` has the wrong shape.
+
+        Called by :meth:`predict`. Subclasses call it first in any other public method that
+        makes predictions, such as one that returns probabilities.
+        """
         if not hasattr(self, "n_features_"):
             raise ValueError("This model is not fitted yet: call fit before predict")
         if X.ndim != 2 or X.shape[1] != self.n_features_:
@@ -113,7 +122,6 @@ class SupervisedModel(ABC):
                 f"X must have the same features as in fit: expected shape "
                 f"(n_examples, {self.n_features_}), got {X.shape}"
             )
-        return self._predict(X)
 
     @abstractmethod
     def _predict(self, X: np.ndarray) -> np.ndarray:
