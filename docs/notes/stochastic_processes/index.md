@@ -4,8 +4,7 @@ Random quantities that evolve over time: random walks, Markov chains,
 martingales, Poisson processes, Brownian motion and stochastic differential
 equations.
 
-**Prerequisites:** [Foundations](../foundations/index.md) (especially
-probability).
+**Prerequisites:** none.
 
 This section underpins several later ones. Markov chains are the basis of
 [MCMC](../mcmc/index.md). AR models and state-space models in

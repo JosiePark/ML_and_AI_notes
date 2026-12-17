@@ -16,7 +16,9 @@ experiments and observational data.
 
 1. Potential outcomes (`potential_outcomes.ipynb`): the Rubin framework, ATE and ATT
 2. Causal graphs (`causal_graphs.ipynb`): DAGs, d-separation, the backdoor criterion, do-calculus
-3. Randomised experiments (`randomised_experiments.ipynb`): A/B testing, power, variance reduction (CUPED)
+3. Randomised experiments (`randomised_experiments.ipynb`): A/B testing, power, variance reduction (CUPED),
+   sequential testing and peeking, sample ratio mismatch, interference between units. Builds on
+   hypothesis testing in [Model evaluation](../model_evaluation/index.md)
 4. Propensity scores (`propensity_scores.ipynb`): matching, IPW, doubly robust estimators
 5. Difference-in-differences (`difference_in_differences.ipynb`)
 6. Instrumental variables (`instrumental_variables.ipynb`)

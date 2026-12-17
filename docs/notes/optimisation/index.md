@@ -2,7 +2,7 @@
 
 How models find good parameters: minimising an objective function.
 
-**Prerequisites:** [Foundations](../foundations/index.md).
+**Prerequisites:** none.
 
 ```{toctree}
 :maxdepth: 1

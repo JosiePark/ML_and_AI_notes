@@ -26,7 +26,8 @@ sampler diagnostics in [MCMC](../mcmc/index.md), backtesting in
 4. Imbalanced data (`imbalanced_data.ipynb`): resampling, class weights, threshold choice
 5. Calibration (`calibration.ipynb`): reliability diagrams, Platt scaling, isotonic regression
 6. Hyperparameter tuning (`hyperparameter_tuning.ipynb`): grid, random, Bayesian optimisation
-7. Comparing models (`comparing_models.ipynb`): bootstrap CIs, paired tests, McNemar, multiple comparisons
+7. Comparing models (`comparing_models.ipynb`): hypothesis testing (p-values, type I and II
+   errors, confidence intervals), bootstrap CIs, paired tests, McNemar, multiple comparisons
 8. Interpretability (`interpretability.ipynb`): permutation importance, partial dependence, SHAP
 9. Fairness (`fairness.ipynb`): group metrics, trade-offs between fairness definitions
 10. Monitoring and drift (`monitoring_and_drift.ipynb`): data and concept drift after deployment

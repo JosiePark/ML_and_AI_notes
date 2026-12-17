@@ -49,7 +49,6 @@ so far.
 :caption: Notes
 
 Overview <notes/index>
-0. Foundations <notes/foundations/index>
 1. Optimisation <notes/optimisation/index>
 2. Supervised learning <notes/supervised_learning/index>
 3. Model evaluation <notes/model_evaluation/index>

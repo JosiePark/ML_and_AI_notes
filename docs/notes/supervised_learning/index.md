@@ -2,8 +2,7 @@
 
 Learning a mapping from features to targets using labelled examples.
 
-**Prerequisites:** [Foundations](../foundations/index.md),
-[Optimisation](../optimisation/index.md).
+**Prerequisites:** [Optimisation](../optimisation/index.md).
 
 ```{toctree}
 :maxdepth: 1
@@ -14,7 +13,8 @@ Learning a mapping from features to targets using labelled examples.
 
 ## Planned
 
-1. Regularisation (`regularisation.ipynb`): ridge, lasso, elastic net
+1. Regularisation (`regularisation.ipynb`): ridge, lasso, elastic net; the bias and variance of
+   estimators; penalties as priors (MAP estimation)
 2. Generalised linear models (`generalised_linear_models.ipynb`)
 3. k-nearest neighbours (`k_nearest_neighbours.ipynb`)
 4. Naive Bayes (`naive_bayes.ipynb`)
