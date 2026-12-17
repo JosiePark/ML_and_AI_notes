@@ -51,8 +51,8 @@ class NewtonsMethod(Optimiser):
     The objective passed to :meth:`minimise` must be a
     :class:`~noblackbox.optimisation.base.TwiceDifferentiableObjective`. For any other
     objective, :meth:`minimise` raises ``TypeError`` before the first iteration. It raises
-    ``numpy.linalg.LinAlgError`` if the Hessian is singular at any step,
-    which can also happen when a run diverges.
+    ``numpy.linalg.LinAlgError`` if the Hessian is singular at any step, which can also
+    happen when a run diverges. Rounding can hide this, so an error is not guaranteed.
 
     Parameters
     ----------
@@ -76,7 +76,7 @@ class NewtonsMethod(Optimiser):
         self._check_objective(objective)
 
     def _step(self, objective: Objective, theta: np.ndarray) -> np.ndarray:
-        """Move to the minimum of the local quadratic approximation to the objective."""
+        """Move to the flat point of the local quadratic approximation to the objective."""
         objective = self._check_objective(objective)
         # solve H delta = -grad J for the step, rather than computing the inverse of H
         delta = np.linalg.solve(objective.hessian(theta), -objective.gradient(theta))

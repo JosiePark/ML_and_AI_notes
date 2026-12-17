@@ -140,8 +140,8 @@ class Optimiser(ABC):
 
     Covers methods that improve the parameters step by step, such as gradient descent
     and Newton's method. Subclasses implement :meth:`_step`, which runs one iteration,
-    and may override :meth:`_reset` if they keep state between iterations;
-    :meth:`minimise` is shared.
+    and may override :meth:`_reset` if they keep state between iterations or need to check
+    the objective before a run; :meth:`minimise` is shared.
 
     Parameters
     ----------
@@ -200,7 +200,8 @@ class Optimiser(ABC):
         Raises
         ------
         ValueError
-            If ``theta_0`` does not have shape ``(n_parameters,)``.
+            If ``theta_0`` does not have shape ``(n_parameters,)``. Subclasses may raise
+            further errors; see each subclass.
         """
         if theta_0.shape != (objective.n_parameters,):
             raise ValueError(
