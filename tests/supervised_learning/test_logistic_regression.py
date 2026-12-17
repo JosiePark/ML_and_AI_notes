@@ -13,6 +13,7 @@ from noblackbox.optimisation.gradient_descent import (
     BatchGradientDescent,
     MiniBatchGradientDescent,
 )
+from noblackbox.optimisation.newtons_method import NewtonsMethod
 from noblackbox.supervised_learning.logistic_regression import (
     CrossEntropy,
     LogisticRegression,
@@ -233,6 +234,108 @@ class TestCrossEntropy:
         for array, array_before in zip(arrays, before, strict=True):
             np.testing.assert_array_equal(array, array_before)
 
+    # With s_i = y_hat_i (1 - y_hat_i) and n = 2, the Hessian for x = (0, 1) is
+    # [[s_2, s_2], [s_2, s_1 + s_2]] / 2. A prediction of 1/2 gives s = 1/4, and 3/4 gives
+    # s = 3/16. The predictions at each theta are listed above the test of value.
+    @pytest.mark.parametrize(
+        ("theta", "expected"),
+        [
+            ([0.0, 0.0], [[1 / 8, 1 / 8], [1 / 8, 1 / 4]]),
+            ([np.log(3), 0.0], [[3 / 32, 3 / 32], [3 / 32, 7 / 32]]),
+            ([0.0, np.log(3)], [[3 / 32, 3 / 32], [3 / 32, 3 / 16]]),
+        ],
+        ids=["zero", "weight_only", "bias_only"],
+    )
+    def test_hessian_matches_hand_worked_numbers(
+        self, two_points: CrossEntropy, theta: list[float], expected: list[list[float]]
+    ) -> None:
+        """The second derivative with respect to the bias is the bottom-right entry."""
+        np.testing.assert_allclose(two_points.hessian(np.array(theta)), expected, rtol=1e-12)
+
+    def test_hessian_matches_finite_differences_of_the_gradient(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        objective = CrossEntropy(*noisy_data)
+        theta = np.array([0.5, -2.0, 1.0, 0.3])
+        h = 1e-5
+
+        expected = [
+            (objective.gradient(theta + step) - objective.gradient(theta - step)) / (2 * h)
+            for step in h * np.eye(4)
+        ]
+
+        # The truncation error is about h^2 = 1e-10 at most, and the rounding error in the
+        # gradient divided by h is about 1e-11.
+        np.testing.assert_allclose(objective.hessian(theta), expected, rtol=0, atol=1e-9)
+
+    def test_hessian_at_zero_is_a_quarter_of_the_mean_outer_product(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        """At theta = 0 every y_hat is 1/2, so S = I / 4 and H = X^T X / (4n)."""
+        X, y = noisy_data
+        X_with_ones = np.column_stack([X, np.ones(30)])
+
+        hessian = CrossEntropy(X, y).hessian(np.zeros(4))
+
+        np.testing.assert_allclose(hessian, X_with_ones.T @ X_with_ones / 120, rtol=1e-10)
+
+    @pytest.mark.parametrize("n_examples", [30, 2], ids=["full_rank", "fewer_rows_than_columns"])
+    def test_hessian_is_symmetric_and_positive_semi_definite(
+        self, noisy_data: tuple[np.ndarray, np.ndarray], n_examples: int
+    ) -> None:
+        """With 2 examples and 4 parameters, H has rank 2, so two eigenvalues are exactly 0."""
+        X, y = noisy_data
+
+        hessian = CrossEntropy(X[:n_examples], y[:n_examples]).hessian(
+            np.array([0.5, -2.0, 1.0, 0.3])
+        )
+
+        # The entries are below 1, so rounding errors in them, and in the eigenvalues, are a
+        # few times 1e-16.
+        np.testing.assert_allclose(hessian, hessian.T, rtol=0, atol=1e-14)
+        assert np.linalg.eigvalsh(hessian).min() >= -1e-14
+
+    @pytest.mark.parametrize("z", [1000.0, -1000.0], ids=["positive", "negative"])
+    def test_hessian_is_finite_without_warnings_for_large_scores(self, z: float) -> None:
+        """The scores are z and 0. The first prediction is certain, so it adds no curvature.
+
+        The second example, x = 0, has s = 1/4 and adds only to the bias entry, 1/4 / 2.
+        """
+        objective = CrossEntropy(np.array([[2.0], [0.0]]), np.array([1.0, 0.0]))
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            hessian = objective.hessian(np.array([z / 2, 0.0]))
+
+        # atol covers the expected zeros, where a relative tolerance is meaningless.
+        np.testing.assert_allclose(hessian, [[0.0, 0.0], [0.0, 1 / 8]], rtol=1e-12, atol=1e-12)
+
+    @pytest.mark.parametrize("n_features", [1, 3])
+    def test_hessian_has_one_row_and_column_per_parameter(
+        self, noisy_data: tuple[np.ndarray, np.ndarray], n_features: int
+    ) -> None:
+        X, y = noisy_data
+
+        hessian = CrossEntropy(X[:, :n_features], y).hessian(np.zeros(n_features + 1))
+
+        assert hessian.shape == (n_features + 1, n_features + 1)
+        assert hessian.dtype == np.float64
+
+    def test_hessian_does_not_modify_its_inputs(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        """The objective's own X is checked too, because it is a copy with a column of ones."""
+        X, y = noisy_data
+        theta = np.array([0.5, -2.0, 1.0, 0.3])
+        objective = CrossEntropy(X, y)
+        arrays = [X, y, theta, objective.X, objective.y]
+        before = [array.copy() for array in arrays]
+
+        objective.hessian(theta)
+
+        for array, array_before in zip(arrays, before, strict=True):
+            np.testing.assert_array_equal(array, array_before)
+
     def test_integer_labels_are_accepted(self) -> None:
         objective = CrossEntropy(np.array([[0.0], [1.0]]), np.array([1, 0]))
 
@@ -435,6 +538,75 @@ class TestLogisticRegression:
         np.testing.assert_allclose(model.w_, theta_hat[:-1], rtol=0, atol=4e-9)
         np.testing.assert_allclose(model.b_, theta_hat[-1], rtol=0, atol=4e-9)
 
+    def test_one_newton_step_matches_hand_worked_numbers(
+        self, three_points: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        """At theta = 0, H = X^T X / 12 = [[5, 3], [3, 3]] / 12 and grad J = (-1/2, -1/6).
+
+        H^-1 = 2 [[3, -3], [-3, 5]], so the step -H^-1 grad J is (2, -4/3).
+        """
+        model = LogisticRegression(NewtonsMethod(n_iter=1)).fit(*three_points)
+
+        np.testing.assert_allclose(model.w_, [2.0], rtol=1e-10)
+        np.testing.assert_allclose(model.b_, -4 / 3, rtol=1e-10)
+
+    def test_newtons_method_matches_the_reference_solution(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        theta_hat = _solve_with_newton(*noisy_data)
+
+        model = LogisticRegression(NewtonsMethod(tolerance=1e-10)).fit(*noisy_data)
+
+        assert model.result_.converged
+        # The error is at most the gradient norm (below 1e-10) divided by the smallest
+        # eigenvalue of the Hessian at the minimum, which is 0.0273 for this dataset.
+        np.testing.assert_allclose(model.w_, theta_hat[:-1], rtol=0, atol=4e-9)
+        np.testing.assert_allclose(model.b_, theta_hat[-1], rtol=0, atol=4e-9)
+
+    def test_newtons_method_agrees_with_gradient_descent_in_far_fewer_iterations(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        """The note says that Newton's method typically needs fewer than 10 iterations."""
+        newton = LogisticRegression(NewtonsMethod(tolerance=1e-10)).fit(*noisy_data)
+        descent = LogisticRegression(BatchGradientDescent(learning_rate=4, tolerance=1e-10)).fit(
+            *noisy_data
+        )
+
+        assert newton.result_.converged
+        assert descent.result_.converged
+        assert newton.result_.n_iterations < 10
+        assert descent.result_.n_iterations > 10 * newton.result_.n_iterations
+        # Each is within 1e-10 / 0.0273 = 3.7e-9 of the minimum, as in the tests above, so
+        # they are within twice that of each other.
+        np.testing.assert_allclose(newton.w_, descent.w_, rtol=0, atol=8e-9)
+        np.testing.assert_allclose(newton.b_, descent.b_, rtol=0, atol=8e-9)
+
+    def test_gradient_is_near_zero_at_the_newton_fit(
+        self, noisy_data: tuple[np.ndarray, np.ndarray]
+    ) -> None:
+        """The gradient X^T (y_hat - y) / n is worked out here, not by the objective."""
+        X, y = noisy_data
+        tolerance = 1e-10
+
+        model = LogisticRegression(NewtonsMethod(tolerance=tolerance)).fit(X, y)
+
+        residuals = 1 / (1 + np.exp(-(X @ model.w_ + model.b_))) - y
+        gradient = np.append(X.T @ residuals, residuals.sum()) / 30
+        # The optimiser stops once the norm is below its tolerance.
+        assert np.linalg.norm(gradient) < tolerance
+
+    def test_duplicated_feature_raises_with_newtons_method(self) -> None:
+        """Two equal columns of X give two equal columns of H, so H is singular.
+
+        With x = (0, 0, 2, 2), the entries of H at theta = 0 are 1/2 and 1/4, so the
+        elimination has no rounding error. On other data, rounding could hide the singularity.
+        """
+        x = np.array([0.0, 0.0, 2.0, 2.0])
+        y = np.array([0.0, 1.0, 1.0, 1.0])
+
+        with pytest.raises(np.linalg.LinAlgError, match="Singular matrix"):
+            LogisticRegression(NewtonsMethod()).fit(np.column_stack([x, x]), y)
+
     def test_weights_keep_growing_on_separable_data(self) -> None:
         """For x = (-1, 1) and y = (0, 1), J = log(1 + e^-w) falls towards 0 but has no minimum.
 
@@ -449,6 +621,21 @@ class TestLogisticRegression:
         assert not long.result_.converged
         assert long.w_[0] > short.w_[0] > 0
         assert np.all(np.diff(long.result_.history) < 0)
+
+    def test_newtons_method_can_count_as_converged_on_separable_data(self) -> None:
+        """For x = (-1, 1) and y = (0, 1), the gradient is (-1 / (1 + e^w), 0), which is never 0.
+
+        Each Newton step is w <- w + 1 + e^-w, so w = 2 after one step and grows by just over 1
+        after that. The norm is below 1e-5 once w > log(1e5 - 1) = 11.51, at the 11th step.
+        """
+        X, y = np.array([[-1.0], [1.0]]), np.array([0.0, 1.0])
+
+        model = LogisticRegression(NewtonsMethod(tolerance=1e-5)).fit(X, y)
+
+        assert model.result_.converged
+        assert model.result_.n_iterations == 11
+        assert model.w_[0] > np.log(1e5 - 1)
+        assert np.all(np.diff(model.result_.history) < 0)
 
     def test_predict_proba_is_finite_without_warnings_for_large_scores(
         self, three_points: tuple[np.ndarray, np.ndarray], one_step: BatchGradientDescent

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..optimisation.base import Objective, Optimiser
+from ..optimisation.base import Optimiser, TwiceDifferentiableObjective
 from .base import SupervisedModel
 
 
@@ -33,7 +33,7 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
     return np.exp(-np.logaddexp(0, -z))  # 1 / (1 + e^-z), without overflow
 
 
-class CrossEntropy(Objective):
+class CrossEntropy(TwiceDifferentiableObjective):
     r"""The objective of logistic regression: the mean cross-entropy on one dataset.
 
     A column of ones is appended to the :math:`n \times d` design matrix, so that
@@ -49,6 +49,9 @@ class CrossEntropy(Objective):
     This is a function of the parameters of a logistic regression model, for an optimiser to
     minimise. It is not a general metric that compares any :math:`\mathbf{y}` and
     :math:`\hat{\mathbf{y}}`. There is no regularisation penalty.
+
+    It provides its Hessian as well as its gradient, so it also works with optimisers that
+    use curvature, such as :class:`~noblackbox.optimisation.newtons_method.NewtonsMethod`.
 
     Parameters
     ----------
@@ -167,6 +170,42 @@ class CrossEntropy(Objective):
         X, y = (self.X, self.y) if indices is None else (self.X[indices], self.y[indices])
         return X.T @ (sigmoid(X @ theta) - y) / len(y)
 
+    def hessian(self, theta: np.ndarray) -> np.ndarray:
+        r"""Evaluate the Hessian over the whole dataset.
+
+        With :math:`\mathbf{X}` including the column of ones, this is
+
+        .. math::
+
+            \mathbf{H}(\boldsymbol{\theta}) = \frac{1}{n} \mathbf{X}^\top \mathbf{S}
+            \mathbf{X},
+            \qquad \mathbf{S} = \operatorname{diag}\big( \hat{y}_i (1 - \hat{y}_i) \big),
+            \qquad \hat{\mathbf{y}} = \sigma(\mathbf{X} \boldsymbol{\theta})
+
+        The :math:`n \times n` matrix :math:`\mathbf{S}` is never formed. Multiplying by it
+        only scales row :math:`i` of :math:`\mathbf{X}` by :math:`\hat{y}_i (1 - \hat{y}_i)`,
+        so the rows are scaled directly.
+
+        :math:`\mathbf{H}` is positive semi-definite everywhere, so :math:`J` is convex. It
+        is singular if the columns of :math:`\mathbf{X}` are linearly dependent, e.g. if two
+        features are identical, although rounding can hide this. It also shrinks towards
+        zero as the predictions approach 0 and 1.
+
+        Parameters
+        ----------
+        theta : ndarray of shape (n_features + 1,)
+            Parameters :math:`\boldsymbol{\theta}`, with the bias last. Not modified.
+
+        Returns
+        -------
+        ndarray of shape (n_features + 1, n_features + 1)
+            The Hessian: the second derivatives, with the weights :math:`\mathbf{w}` first
+            and the bias :math:`b` in the last row and column.
+        """
+        y_hat = sigmoid(self.X @ theta)
+        s = y_hat * (1 - y_hat)
+        return self.X.T @ (s[:, None] * self.X) / self.n_examples
+
 
 class LogisticRegression(SupervisedModel):
     r"""Logistic regression, which predicts which of two classes an example belongs to.
@@ -201,19 +240,26 @@ class LogisticRegression(SupervisedModel):
     parameters keep moving around near the minimum. In that case, check that the history has
     levelled off.
 
+    :class:`~noblackbox.optimisation.newtons_method.NewtonsMethod` usually needs far fewer
+    iterations than gradient descent and has no learning rate to choose, but :meth:`fit`
+    then raises ``numpy.linalg.LinAlgError`` if the Hessian is singular at any step, e.g.
+    because two features are identical. Rounding can hide this, so an error is not guaranteed.
+
     If the classes are linearly separable, i.e. a hyperplane separates them perfectly,
     :math:`J` has no minimum. It gets closer and closer to 0 as the weights grow without
     limit, so the fitted weights depend on when the optimiser stops, and the probabilities
     become overconfident. ``result_.converged`` does not reliably detect this: the gradient
     also shrinks towards zero, so a long enough run can fall below the optimiser's
-    ``tolerance`` and report ``converged=True``. Large weights and a history that keeps
-    falling towards 0 are signs of separable data.
+    ``tolerance`` and report ``converged=True``. Newton's method can do so after far
+    fewer iterations. Large weights and a history that keeps falling towards 0 are signs of
+    separable data.
 
     Parameters
     ----------
     optimiser : Optimiser
         Method used to minimise the objective, e.g.
-        :class:`~noblackbox.optimisation.gradient_descent.GradientDescent`.
+        :class:`~noblackbox.optimisation.gradient_descent.GradientDescent` or
+        :class:`~noblackbox.optimisation.newtons_method.NewtonsMethod`.
 
     Attributes
     ----------

@@ -7,7 +7,12 @@ import re
 import numpy as np
 import pytest
 
-from noblackbox.optimisation.base import Objective, OptimisationResult, Optimiser
+from noblackbox.optimisation.base import (
+    Objective,
+    OptimisationResult,
+    Optimiser,
+    TwiceDifferentiableObjective,
+)
 
 # A trivial implementation of each abstract member: the constant objective J = 0.
 _MEMBERS = {
@@ -18,9 +23,11 @@ _MEMBERS = {
 }
 
 
-def _make_subclass(members: dict[str, object]) -> type[Objective]:
-    """Subclass ``Objective`` with only the given members implemented."""
-    return type("_DummyObjective", (Objective,), dict(members))
+def _make_subclass(
+    members: dict[str, object], parent: type[Objective] = Objective
+) -> type[Objective]:
+    """Subclass ``parent`` with only the given members implemented."""
+    return type("_DummyObjective", (parent,), dict(members))
 
 
 class TestObjective:
@@ -40,6 +47,26 @@ class TestObjective:
     def test_complete_subclass_can_be_instantiated(self) -> None:
         """The four documented members are all that a subclass has to implement."""
         objective = _make_subclass(_MEMBERS)()
+
+        assert isinstance(objective, Objective)
+
+
+class TestTwiceDifferentiableObjective:
+    def test_cannot_be_instantiated(self) -> None:
+        with pytest.raises(TypeError, match="abstract class TwiceDifferentiableObjective"):
+            TwiceDifferentiableObjective()
+
+    def test_subclass_missing_the_hessian_cannot_be_instantiated(self) -> None:
+        """The error names only ``hessian``, so it is all that is added to ``Objective``."""
+        incomplete_class = _make_subclass(_MEMBERS, parent=TwiceDifferentiableObjective)
+
+        with pytest.raises(TypeError, match="abstract method 'hessian'$"):
+            incomplete_class()
+
+    def test_complete_subclass_is_an_objective(self) -> None:
+        members = {**_MEMBERS, "hessian": lambda self, theta: np.zeros((2, 2))}
+
+        objective = _make_subclass(members, parent=TwiceDifferentiableObjective)()
 
         assert isinstance(objective, Objective)
 

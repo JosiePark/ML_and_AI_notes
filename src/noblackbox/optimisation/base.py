@@ -82,6 +82,32 @@ class Objective(ABC):
         """
 
 
+class TwiceDifferentiableObjective(Objective):
+    """Abstract parent class for objectives that also provide their Hessian.
+
+    Covers objectives for optimisers that use curvature, such as Newton's method.
+    Subclasses implement :meth:`hessian`, as well as everything in :class:`Objective`.
+    """
+
+    @abstractmethod
+    def hessian(self, theta: np.ndarray) -> np.ndarray:
+        """Evaluate the Hessian over the whole dataset.
+
+        Subclasses return the full symmetric matrix of second derivatives, including those
+        of any regularisation penalty, and must not modify ``theta``.
+
+        Parameters
+        ----------
+        theta : ndarray of shape (n_parameters,)
+            Parameters to evaluate the Hessian at.
+
+        Returns
+        -------
+        ndarray of shape (n_parameters, n_parameters)
+            The Hessian of the objective.
+        """
+
+
 @dataclass
 class OptimisationResult:
     r"""The outcome of one run of an optimiser.
