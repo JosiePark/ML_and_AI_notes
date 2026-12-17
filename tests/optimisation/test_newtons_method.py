@@ -481,6 +481,19 @@ class TestDampedNewtonsMethod:
         assert result.converged is True
         np.testing.assert_array_equal(result.theta, [0.0])
 
+    def test_can_move_downhill_onto_a_saddle_point(self) -> None:
+        """From (2, 1), grad J = (2, -1) and delta = (-2, -1), so the slope is -4 + 1 = -3.
+
+        The full step to (0, 0) decreases J from 1.5 to 0, so it meets the Armijo condition.
+        """
+        result = DampedNewtonsMethod().minimise(_SADDLE, np.array([2.0, 1.0]))
+
+        assert result.n_iterations == 1
+        assert result.converged is True
+        # The step is exact up to rounding, and the expected values include 0.
+        np.testing.assert_allclose(result.theta, [0.0, 0.0], rtol=0, atol=1e-12)
+        np.testing.assert_allclose(result.history, [1.5, 0.0], rtol=0, atol=1e-12)
+
     @pytest.mark.parametrize("start", [1.0, 0.0], ids=["away_from_minimum", "at_minimum"])
     def test_objective_without_hessian_raises_before_the_first_iteration(
         self, start: float
