@@ -54,6 +54,9 @@ Vectors are columns, so $\mathbf{w}^\top\mathbf{x} = \sum_j w_j x_j$.
 | $\nabla J$ | Gradient of $J$ |
 | $\mathbf{H}$ | Hessian of $J$ |
 | $\eta$ | Learning rate |
+| $\boldsymbol{\delta}$ | Step: the change in $\boldsymbol{\theta}$ proposed by an optimiser |
+| $\alpha$ | Fraction of the step that a line search takes |
+| $c$ | Sufficient decrease constant in the Armijo condition |
 | $\lambda$ | Regularisation strength |
 | $B$ | Batch size |
 | $t$ | Iteration (or time step) |

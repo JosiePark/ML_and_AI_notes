@@ -9,7 +9,8 @@ import numpy as np
 import pytest
 
 from noblackbox.optimisation.base import Objective, TwiceDifferentiableObjective
-from noblackbox.optimisation.newtons_method import NewtonsMethod
+from noblackbox.optimisation.newtons_method import DampedNewtonsMethod, NewtonsMethod
+from noblackbox.supervised_learning.logistic_regression import CrossEntropy
 
 
 class _Function(TwiceDifferentiableObjective):
@@ -91,6 +92,20 @@ _CUBIC = _Function(
     value=lambda t: t**3 / 3 + t,
     gradient=lambda t: t**2 + 1,
     hessian=lambda t: 2 * t,
+)
+
+# J = t - ln(t), with its minimum at 1. It is infinite at 0 and NaN below 0. The Newton step
+# is delta = t - t^2.
+_LOG_BARRIER = _Function(
+    value=lambda t: t - np.log(t),
+    gradient=lambda t: 1 - 1 / t,
+    hessian=lambda t: t**-2,
+)
+
+# The mean cross-entropy of logistic regression on four examples whose classes overlap, so
+# that the minimum is finite.
+_CROSS_ENTROPY = CrossEntropy(
+    X=np.array([[0.0], [1.0], [2.0], [3.0]]), y=np.array([0.0, 1.0, 0.0, 1.0])
 )
 
 
@@ -275,5 +290,219 @@ class TestNewtonsMethod:
         original = theta_0.copy()
 
         NewtonsMethod(n_iter=3).minimise(_COUPLED_QUARTIC, theta_0)
+
+        np.testing.assert_array_equal(theta_0, original)
+
+
+class TestDampedNewtonsMethod:
+    def test_step_is_halved_until_the_objective_decreases_enough(self) -> None:
+        """On sqrt(1 + t^2) from 2, delta = -t - t^3 = -10.
+
+        J(2) = sqrt(5). The trial points for alpha = 1, 0.5 and 0.25 are -8, -3 and -0.5, where
+        J is sqrt(65), sqrt(10) and sqrt(1.25), so the third is the first to decrease J.
+        """
+        result = DampedNewtonsMethod(n_iter=1).minimise(_SQUARE_ROOT, np.array([2.0]))
+
+        np.testing.assert_allclose(result.theta, [-0.5], rtol=1e-10)
+        np.testing.assert_allclose(result.history, [np.sqrt(5), np.sqrt(1.25)], rtol=1e-10)
+
+    @pytest.mark.parametrize(
+        ("start", "expected"),
+        [(0.9998, -(0.9998**3)), (0.99995, (0.99995 - 0.99995**3) / 2)],
+        ids=["enough_decrease", "too_little_decrease"],
+    )
+    def test_decrease_must_be_proportional_to_the_slope(
+        self, start: float, expected: float
+    ) -> None:
+        """On sqrt(1 + t^2) from t = 1 - e, the full step to -t^3 decreases J by about sqrt(2) e.
+
+        The slope along delta is about -sqrt(2), so the decrease has to be at least
+        1e-4 sqrt(2), i.e. e must be at least about 1e-4. For e = 2e-4 the full step is taken.
+        For e = 5e-5 it is rejected, although J decreases, and half of it goes to (t - t^3) / 2.
+        """
+        result = DampedNewtonsMethod(n_iter=1).minimise(_SQUARE_ROOT, np.array([start]))
+
+        # Both results come from adding numbers of size 1, so they have an absolute rounding
+        # error of a few times 1e-16.
+        np.testing.assert_allclose(result.theta, [expected], rtol=0, atol=1e-14)
+
+    @pytest.mark.parametrize("start", [1.1, 1.5, 3.0, 50.0])
+    def test_converges_where_full_steps_diverge(self, start: float) -> None:
+        """Full steps on sqrt(1 + t^2) diverge from any start with |t| > 1."""
+        tolerance = 1e-5
+
+        result = DampedNewtonsMethod(tolerance=tolerance).minimise(_SQUARE_ROOT, np.array([start]))
+
+        assert result.converged is True
+        # The gradient norm |t| / sqrt(1 + t^2) is below the tolerance, and is at least |t| / 2
+        # near 0.
+        np.testing.assert_allclose(result.theta, [0.0], rtol=0, atol=2 * tolerance)
+
+    @pytest.mark.parametrize(
+        ("objective", "theta_0"),
+        [
+            (_SQUARE_ROOT, [50.0]),
+            (_EXPONENTIALS, [-3.0]),
+            (_DOUBLE_WELL, [0.1]),
+            (_COUPLED_QUARTIC, [0.1, 1.0]),
+            (_CROSS_ENTROPY, [4.0, 4.0]),
+        ],
+        ids=["square_root", "exponentials", "double_well", "coupled_quartic", "cross_entropy"],
+    )
+    def test_objective_never_increases(
+        self, objective: TwiceDifferentiableObjective, theta_0: list[float]
+    ) -> None:
+        result = DampedNewtonsMethod().minimise(objective, np.array(theta_0))
+
+        assert result.n_iterations > 1
+        assert np.all(np.diff(result.history) <= 0)
+
+    def test_positive_definite_quadratic_takes_one_iteration(self) -> None:
+        """The full step decreases J by half the size of the slope, so it is accepted."""
+        minimum = np.array([2.0, 1.0])
+        A = np.array([[3.0, 1.0], [1.0, 2.0]])
+        quadratic = _Function(
+            value=lambda t: (t - minimum) @ A @ (t - minimum) / 2,
+            gradient=lambda t: A @ (t - minimum),
+            hessian=lambda t: A,
+            n_parameters=2,
+        )
+
+        result = DampedNewtonsMethod().minimise(quadratic, np.array([-1.5, 3.0]))
+
+        assert result.n_iterations == 1
+        assert result.converged is True
+        np.testing.assert_allclose(result.theta, minimum, rtol=1e-10)
+
+    @pytest.mark.parametrize(
+        ("objective", "theta_0"),
+        [(_EXPONENTIALS, [1.2]), (_CROSS_ENTROPY, [0.0, 0.0])],
+        ids=["exponentials", "cross_entropy"],
+    )
+    def test_matches_newtons_method_where_full_steps_are_accepted(
+        self, objective: TwiceDifferentiableObjective, theta_0: list[float]
+    ) -> None:
+        full = NewtonsMethod().minimise(objective, np.array(theta_0))
+
+        damped = DampedNewtonsMethod().minimise(objective, np.array(theta_0))
+
+        assert damped.converged is True
+        assert damped.n_iterations == full.n_iterations > 1
+        np.testing.assert_allclose(damped.history, full.history, rtol=1e-10)
+        np.testing.assert_allclose(damped.theta, full.theta, rtol=1e-10)
+
+    @pytest.mark.parametrize(
+        ("objective", "theta_0", "expected"),
+        [(_DOUBLE_WELL, [0.4], [0.736]), (_SADDLE, [1.0, 1.0], [0.0, 2.0])],
+        ids=["uphill", "flat"],
+    )
+    def test_negative_gradient_is_used_if_newton_direction_is_not_downhill(
+        self, objective: _Function, theta_0: list[float], expected: list[float]
+    ) -> None:
+        """The step is then -grad J, with alpha = 1 accepted in both cases.
+
+        Double well at 0.4: J' = -0.336 and J'' = -0.52, so the Newton step is uphill, and
+        0.4 + 0.336 = 0.736. Saddle at (1, 1): grad J = (1, -1) and the Newton step is (-1, -1),
+        so the slope is exactly 0, and (1, 1) - (1, -1) = (0, 2).
+        """
+        result = DampedNewtonsMethod(n_iter=1).minimise(objective, np.array(theta_0))
+
+        # One expected entry is 0, so this needs an absolute tolerance, at the level of rounding.
+        np.testing.assert_allclose(result.theta, expected, rtol=0, atol=1e-12)
+
+    @pytest.mark.parametrize(("start", "minimum"), [(0.4, 1.0), (-0.4, -1.0)])
+    def test_reaches_a_minimum_where_full_steps_reach_a_maximum(
+        self, start: float, minimum: float
+    ) -> None:
+        tolerance = 1e-5
+
+        result = DampedNewtonsMethod(tolerance=tolerance).minimise(_DOUBLE_WELL, np.array([start]))
+
+        assert result.converged is True
+        # J'' = 2 at both minima, so the error in theta is about half the gradient norm, which is
+        # below the tolerance.
+        np.testing.assert_allclose(result.theta, [minimum], rtol=0, atol=tolerance)
+
+    @pytest.mark.parametrize("start", [2.0, 4.0], ids=["infinite", "nan"])
+    def test_trial_step_without_a_finite_objective_is_rejected(self, start: float) -> None:
+        """Both runs on t - ln(t) are halved to a step that lands on the minimum at 1.
+
+        From 2, delta = -2, so the trial points are 0, where J is infinite, and 1. From 4,
+        delta = -12, so they are -8 and -2, where J is NaN, and 1.
+        """
+        with np.errstate(divide="ignore", invalid="ignore"):  # J is meant not to be finite
+            result = DampedNewtonsMethod().minimise(_LOG_BARRIER, np.array([start]))
+
+        assert result.n_iterations == 1
+        assert result.converged is True
+        np.testing.assert_allclose(result.theta, [1.0], rtol=1e-10)
+
+    @pytest.mark.parametrize(
+        ("longest_step", "expected"),
+        [(2.0**-49, 2.0**-49), (2.0**-50, 0.0)],
+        ids=["passes_at_the_50th", "would_pass_at_the_51st"],
+    )
+    def test_search_tries_50_values_of_alpha(self, longest_step: float, expected: float) -> None:
+        """From 0, delta = 1, and J = -t decreases only for steps up to ``longest_step``.
+
+        The 50th value of alpha is 2^-49. If that fails too, the parameters stay at 0.
+        """
+        cliff = _Function(
+            value=lambda t: np.where(t <= longest_step, -t, 1.0),
+            gradient=lambda t: -np.ones(1),
+            hessian=lambda t: np.ones(1),
+        )
+
+        result = DampedNewtonsMethod(n_iter=1).minimise(cliff, np.array([0.0]))
+
+        # Relative only, as both results are exact powers of two or zero.
+        np.testing.assert_allclose(result.theta, [expected], rtol=1e-10, atol=0)
+
+    def test_run_does_not_converge_if_no_step_is_good_enough(self) -> None:
+        """J = t with a gradient of the wrong sign, so every step along delta = 1 increases J."""
+        wrong_gradient = _Function(
+            value=lambda t: t,
+            gradient=lambda t: -np.ones(1),
+            hessian=lambda t: np.ones(1),
+        )
+
+        result = DampedNewtonsMethod(n_iter=3).minimise(wrong_gradient, np.array([2.0]))
+
+        assert result.n_iterations == 3
+        assert result.converged is False
+        np.testing.assert_array_equal(result.theta, [2.0])
+        np.testing.assert_array_equal(result.history, [2.0, 2.0, 2.0, 2.0])
+
+    def test_start_at_a_maximum_takes_no_iterations(self) -> None:
+        """The gradient is zero at the maximum of the double well, so the run stops at once."""
+        result = DampedNewtonsMethod().minimise(_DOUBLE_WELL, np.array([0.0]))
+
+        assert result.n_iterations == 0
+        assert result.converged is True
+        np.testing.assert_array_equal(result.theta, [0.0])
+
+    @pytest.mark.parametrize("start", [1.0, 0.0], ids=["away_from_minimum", "at_minimum"])
+    def test_objective_without_hessian_raises_before_the_first_iteration(
+        self, start: float
+    ) -> None:
+        """A run from the minimum takes no iterations, so there the check must come earlier."""
+        with pytest.raises(TypeError, match="TwiceDifferentiableObjective, got _FirstOrderOnly"):
+            DampedNewtonsMethod().minimise(_FirstOrderOnly(), np.array([start]))
+
+    @pytest.mark.parametrize(
+        ("objective", "theta_0"),
+        [(_VALLEY_FLOOR, [1.0, 0.0]), (_CUBIC, [1.0])],
+        ids=["first_step", "second_step"],
+    )
+    def test_singular_hessian_raises(self, objective: _Function, theta_0: list[float]) -> None:
+        """From 1, the full step on t^3/3 + t is accepted and lands on t = 0, where J'' = 0."""
+        with pytest.raises(np.linalg.LinAlgError, match="Singular matrix"):
+            DampedNewtonsMethod().minimise(objective, np.array(theta_0))
+
+    def test_theta_0_is_not_modified(self) -> None:
+        theta_0 = np.array([1.0, 1.0])
+        original = theta_0.copy()
+
+        DampedNewtonsMethod(n_iter=3).minimise(_COUPLED_QUARTIC, theta_0)
 
         np.testing.assert_array_equal(theta_0, original)
