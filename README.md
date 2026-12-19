@@ -20,6 +20,7 @@ docs/                     Sphinx source
 ├── conf.py               Sphinx settings; the theme colours come from noblackbox.plotting
 ├── _static/custom.css    small style additions to the Furo theme
 ├── index.md              landing page
+├── data/                 real datasets used in the notes
 ├── notation.md           symbols and terms used throughout the notes
 ├── CLAUDE.md             writing standards for the notes (not part of the site)
 └── notes/
@@ -61,7 +62,7 @@ uv run pre-commit install  # ruff + notebook output stripping on commit
    page.
 2. In `docs/notes/<section>/index.md`, add the notebook to the toctree, in reading order, with
    a numbered title: `<part>.<position> <Title> <notebook>`, e.g.
-   `1.2 Newton's method <newtons_method>`. Remove it from the "Planned" list, and renumber any
+   `1.3 Newton's method <newtons_method>`. Remove it from the "Planned" list, and renumber any
    later entries if it goes in between. The toctrees are explicit, not globs, so the reading
    order and numbers are set by hand. A toctree entry for a notebook that
    doesn't exist yet fails the build, which is why planned notes are listed as plain text.
